@@ -11,7 +11,7 @@ vi.doMock('@pookiesoft/bongbot-core', () => {
                 on: vi.fn(),
                 logger: { info: vi.fn(), error: vi.fn() },
                 commands: new Map([
-                    ['create_quote', { executeReply: mockExecuteReply }],
+                    ['quote', { executeReply: mockExecuteReply }],
                     ['chat', { executeLegacy: mockExecuteLegacy }],
                 ]),
             };
@@ -81,7 +81,7 @@ describe('BongBot index.ts', () => {
             expect(mockExecuteReply).not.toHaveBeenCalled();
         });
 
-        it('executes "create_quote" when content is empty (just a mention)', async () => {
+        it('executes "quote" when content is empty (just a mention)', async () => {
             const replyMsg = { delete: vi.fn() };
             const message = {
                 author: { bot: false },

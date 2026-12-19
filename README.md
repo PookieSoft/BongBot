@@ -220,7 +220,7 @@ Media commands: `/arab`, `/callirap`, `/cherry`, `/classic`, `/club_kid`, `/cree
 - Booru replies attach an image and link to its board post. The bot needs Attach Files and Embed Links.
 - Some source filenames differ from command names: `/userinfo` registers `/usercard` and `/seachicken` registers `/sea`. `/fubuki` and `/polka` were source filenames, never commands.
 
-**The quote-by-reply shortcut is broken.** A mention without extra text still looks up the unregistered `create_quote` command in `src/index.ts`. Use `/quote create` instead. A mention with extra text invokes chat, even in a reply to another message.
+**Quote a message by replying to it.** Reply to the message and mention the bot with no other text, and the bot saves it as a quote. A mention with extra text invokes chat, even in a reply to another message.
 
 ## Upgrade from older versions
 

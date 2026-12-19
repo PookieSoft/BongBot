@@ -35,7 +35,7 @@ bot.on('messageCreate', async (message: Message) => {
         const mentionRegex = new RegExp(`<@!?${bot.user!.id}>`, 'g');
         const content = message.content.replace(mentionRegex, '').trim();
         let response;
-        if (!content) response = await bot.commands!.get('create_quote')!.executeReply(message, bot);
+        if (!content) response = await bot.commands!.get('quote')!.executeReply(message, bot);
         else response = await bot.commands!.get('chat')!.executeLegacy(message, bot);
         await reply.delete();
         await message.reply(response);
