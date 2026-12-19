@@ -1,12 +1,13 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
+import type { MockedFunction } from 'vitest';
 import type { CommandInteraction } from 'discord.js';
 
 // Mock modules before importing ANYTHING
-const mockReaddirSync = jest.fn();
-const mockReadFileSync = jest.fn();
-const mockBuildError = jest.fn() as jest.MockedFunction<any>;
+const mockReaddirSync = vi.fn();
+const mockReadFileSync = vi.fn();
+const mockBuildError = vi.fn() as MockedFunction<any>;
 
-jest.unstable_mockModule('fs', () => ({
+vi.doMock('fs', () => ({
     default: {
         readdirSync: mockReaddirSync,
         readFileSync: mockReadFileSync,
@@ -15,7 +16,7 @@ jest.unstable_mockModule('fs', () => ({
     readFileSync: mockReadFileSync,
 }));
 
-jest.unstable_mockModule('../../src/helpers/errorBuilder.js', () => ({
+vi.doMock('../../src/helpers/errorBuilder.js', () => ({
     buildError: mockBuildError,
 }));
 
@@ -28,7 +29,7 @@ testCommandStructure(command, 'club_kid');
 describe('club_kid command', () => {
     describe('execution', () => {
         beforeEach(() => {
-            jest.clearAllMocks();
+            vi.clearAllMocks();
             mockBuildError.mockResolvedValue({ isError: true });
         });
 
@@ -37,7 +38,7 @@ describe('club_kid command', () => {
             mockReaddirSync.mockReturnValue(files);
             mockReadFileSync.mockReturnValue('mock file content');
 
-            const randomSpy = jest.spyOn(Math, 'random').mockReturnValue(0.5);
+            const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.5);
 
             const mockInteraction = {} as CommandInteraction;
             const result = await command.execute(mockInteraction);
@@ -63,7 +64,7 @@ describe('club_kid command', () => {
         });
 
         it('should abstract errors with buildError function', async () => {
-            mockReaddirSync.mockImplementation(() => {
+            mockReaddirSync.mockImplementation(function () {
                 throw new Error('Directory not found');
             });
 

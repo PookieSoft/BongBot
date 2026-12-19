@@ -1,40 +1,46 @@
-import { jest, describe, it, expect, beforeAll } from '@jest/globals';
+import { vi, describe, it, expect, beforeAll } from 'vitest';
 
-const mockExecuteReply = jest.fn<any>(() => Promise.resolve({ content: 'pong reply!' }));
-const mockExecuteLegacy = jest.fn<any>(() => Promise.resolve({ content: 'pong legacy!' }));
+const mockExecuteReply = vi.fn<any>(() => Promise.resolve({ content: 'pong reply!' }));
+const mockExecuteLegacy = vi.fn<any>(() => Promise.resolve({ content: 'pong legacy!' }));
 
-jest.unstable_mockModule('@pookiesoft/bongbot-core', () => {
+vi.doMock('@pookiesoft/bongbot-core', () => {
     return {
-        startWithFunctions: jest.fn(async () => ({
-            user: { id: 'bot123' },
-            on: jest.fn(),
-            logger: { info: jest.fn(), error: jest.fn() },
-            commands: new Map([
-                ['create_quote', { executeReply: mockExecuteReply }],
-                ['chat', { executeLegacy: mockExecuteLegacy }],
-            ]),
-        })),
+        startWithFunctions: vi.fn(async function () {
+            return {
+                user: { id: 'bot123' },
+                on: vi.fn(),
+                logger: { info: vi.fn(), error: vi.fn() },
+                commands: new Map([
+                    ['create_quote', { executeReply: mockExecuteReply }],
+                    ['chat', { executeLegacy: mockExecuteLegacy }],
+                ]),
+            };
+        }),
     };
 });
 
-jest.unstable_mockModule('discord.js', () => ({
+vi.doMock('discord.js', () => ({
     Collection: Map,
 }));
 
-jest.unstable_mockModule('../src/config/index.js', () => ({
-    validateRequiredConfig: jest.fn(),
+vi.doMock('../src/config/index.js', () => ({
+    validateRequiredConfig: vi.fn(),
 }));
 
-jest.unstable_mockModule('../src/helpers/errorBuilder.js', () => ({
-    buildUnknownError: jest.fn((err: any) => ({ content: `Error: ${err.message}` })),
+vi.doMock('../src/helpers/errorBuilder.js', () => ({
+    buildUnknownError: vi.fn(function (err: any) {
+        return { content: `Error: ${err.message}` };
+    }),
 }));
 
-jest.unstable_mockModule('../src/commands/buildCommands.js', () => ({
-    default: jest.fn(),
+vi.doMock('../src/commands/buildCommands.js', () => ({
+    default: vi.fn(),
 }));
 
-jest.unstable_mockModule('../src/commands/naniko.js', () => ({
-    default: jest.fn().mockImplementation(() => ({})),
+vi.doMock('../src/commands/naniko.js', () => ({
+    default: vi.fn().mockImplementation(function () {
+        return {};
+    }),
 }));
 
 describe('BongBot index.ts', () => {
@@ -76,12 +82,12 @@ describe('BongBot index.ts', () => {
         });
 
         it('executes "create_quote" when content is empty (just a mention)', async () => {
-            const replyMsg = { delete: jest.fn() };
+            const replyMsg = { delete: vi.fn() };
             const message = {
                 author: { bot: false },
                 mentions: { users: { has: () => true } },
                 content: '<@bot123>',
-                reply: jest.fn<({}) => Promise<{ delete: Function }>>().mockResolvedValue(replyMsg),
+                reply: vi.fn<({}) => Promise<{ delete: Function }>>().mockResolvedValue(replyMsg),
             };
 
             await messageHandler(message);
@@ -92,12 +98,12 @@ describe('BongBot index.ts', () => {
         });
 
         it('executes "chat" when mention contains text', async () => {
-            const replyMsg = { delete: jest.fn() };
+            const replyMsg = { delete: vi.fn() };
             const message = {
                 author: { bot: false },
                 mentions: { users: { has: () => true } },
                 content: '<@bot123> how are you?',
-                reply: jest.fn<({}) => Promise<{ delete: Function }>>().mockResolvedValue(replyMsg),
+                reply: vi.fn<({}) => Promise<{ delete: Function }>>().mockResolvedValue(replyMsg),
             };
 
             await messageHandler(message);
@@ -110,12 +116,12 @@ describe('BongBot index.ts', () => {
             const ERROR_BUILDER = await import('../src/helpers/errorBuilder.js');
             mockExecuteLegacy.mockRejectedValueOnce(new Error('AI Failed'));
 
-            const replyMsg = { delete: jest.fn() };
+            const replyMsg = { delete: vi.fn() };
             const message = {
                 author: { bot: false },
                 mentions: { users: { has: () => true } },
                 content: '<@bot123> break it',
-                reply: jest.fn<() => Promise<{ delete: Function }>>().mockResolvedValue(replyMsg),
+                reply: vi.fn<() => Promise<{ delete: Function }>>().mockResolvedValue(replyMsg),
             };
 
             await messageHandler(message);
@@ -131,7 +137,7 @@ describe('BongBot index.ts', () => {
                 author: { bot: false },
                 mentions: { users: { has: () => true } },
                 content: '<@bot123> trigger error',
-                reply: jest.fn<() => Promise<void>>().mockRejectedValueOnce(new Error('Discord API Down')),
+                reply: vi.fn<() => Promise<void>>().mockRejectedValueOnce(new Error('Discord API Down')),
             };
 
             await messageHandler(message);
@@ -160,7 +166,7 @@ describe('Booru autocomplete routing', () => {
 
     it('routes autocomplete to the registered command', async () => {
         const { bot, handler } = await setup();
-        const autocomplete = jest.fn<any>().mockResolvedValue(undefined);
+        const autocomplete = vi.fn<any>().mockResolvedValue(undefined);
         bot.commands.set('booru', { autocomplete });
         const interaction = { isAutocomplete: () => true, commandName: 'booru' };
         await handler(interaction);
@@ -178,7 +184,7 @@ describe('Booru autocomplete routing', () => {
     it('logs autocomplete failures', async () => {
         const { bot, handler } = await setup();
         const error = new Error('Provider failed');
-        bot.commands.set('booru', { autocomplete: jest.fn<any>().mockRejectedValue(error) });
+        bot.commands.set('booru', { autocomplete: vi.fn<any>().mockRejectedValue(error) });
         await handler({ isAutocomplete: () => true, commandName: 'booru' });
         expect(bot.logger.error).toHaveBeenCalledWith(error);
     });

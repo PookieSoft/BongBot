@@ -1,4 +1,5 @@
-import { jest, describe, test, expect, beforeEach, afterEach } from '@jest/globals';
+import { vi, describe, test, expect, beforeEach, afterEach } from 'vitest';
+import type { Mock } from 'vitest';
 import type { ExtendedClient } from '../../src/helpers/interfaces.js';
 import { http, HttpResponse } from 'msw';
 import { server } from '../mocks/server.js';
@@ -8,30 +9,32 @@ process.env.LIVE_DISPLAY_NAME = 'TestStreamer';
 process.env.LIVE_START_TIME = '15';
 process.env.LIVE_END_TIME = '18';
 
-const mockScheduleJob = jest.fn();
-jest.unstable_mockModule('node-schedule', () => ({
+const mockScheduleJob = vi.fn();
+vi.doMock('node-schedule', () => ({
     default: {
         scheduleJob: mockScheduleJob,
     },
 }));
 
-const mockSetTitle = jest.fn().mockReturnThis();
-const mockSetColor = jest.fn().mockReturnThis();
-const mockSetThumbnail = jest.fn().mockReturnThis();
-const mockAddFields = jest.fn().mockReturnThis();
-const mockSetFooter = jest.fn().mockReturnThis();
-const mockSetTimestamp = jest.fn().mockReturnThis();
+const mockSetTitle = vi.fn().mockReturnThis();
+const mockSetColor = vi.fn().mockReturnThis();
+const mockSetThumbnail = vi.fn().mockReturnThis();
+const mockAddFields = vi.fn().mockReturnThis();
+const mockSetFooter = vi.fn().mockReturnThis();
+const mockSetTimestamp = vi.fn().mockReturnThis();
 
-const mockEmbedBuilder = jest.fn().mockImplementation(() => ({
-    setTitle: mockSetTitle,
-    setColor: mockSetColor,
-    setThumbnail: mockSetThumbnail,
-    addFields: mockAddFields,
-    setFooter: mockSetFooter,
-    setTimestamp: mockSetTimestamp,
-}));
+const mockEmbedBuilder = vi.fn().mockImplementation(function () {
+    return {
+        setTitle: mockSetTitle,
+        setColor: mockSetColor,
+        setThumbnail: mockSetThumbnail,
+        addFields: mockAddFields,
+        setFooter: mockSetFooter,
+        setTimestamp: mockSetTimestamp,
+    };
+});
 
-jest.unstable_mockModule('discord.js', () => ({
+vi.doMock('discord.js', () => ({
     EmbedBuilder: mockEmbedBuilder,
     Colors: {
         Purple: 10181046,
@@ -53,15 +56,17 @@ describe('TikTokLiveNotifier - without TIKTOK_USERNAME', () => {
         const mockClient = {
             version: '1.0.0',
             user: {
-                displayAvatarURL: jest.fn(() => 'http://example.com/avatar.jpg'),
+                displayAvatarURL: vi.fn(function () {
+                    return 'http://example.com/avatar.jpg';
+                }),
             },
             channels: {
-                fetch: jest.fn<(id: string) => Promise<any>>(),
+                fetch: vi.fn<(id: string) => Promise<any>>(),
             },
         } as unknown as ExtendedClient;
 
         const mockLogger = {
-            log: jest.fn(),
+            log: vi.fn(),
         };
 
         mockScheduleJob.mockClear();
@@ -76,7 +81,7 @@ describe('TikTokLiveNotifier - without TIKTOK_USERNAME', () => {
 
 describe('TikTokLiveNotifier', () => {
     let mockClient: ExtendedClient;
-    let mockLogger: { log: jest.Mock };
+    let mockLogger: { log: Mock };
     let notifier: typeof TikTokLiveNotifier.prototype;
     let scheduledCallbacks: Function[] = [];
 
@@ -98,7 +103,7 @@ describe('TikTokLiveNotifier', () => {
         mockEmbedBuilder.mockClear();
         mockScheduleJob.mockClear();
 
-        mockScheduleJob.mockImplementation((...args: any[]) => {
+        mockScheduleJob.mockImplementation(function (...args: any[]) {
             const callback = args[1] as Function;
             scheduledCallbacks.push(callback);
             return {};
@@ -113,15 +118,17 @@ describe('TikTokLiveNotifier', () => {
         mockClient = {
             version: '1.0.0',
             user: {
-                displayAvatarURL: jest.fn(() => 'http://example.com/avatar.jpg'),
+                displayAvatarURL: vi.fn(function () {
+                    return 'http://example.com/avatar.jpg';
+                }),
             },
             channels: {
-                fetch: jest.fn<(id: string) => Promise<any>>(),
+                fetch: vi.fn<(id: string) => Promise<any>>(),
             },
         } as unknown as ExtendedClient;
 
         mockLogger = {
-            log: jest.fn(),
+            log: vi.fn(),
         };
     });
 
@@ -350,7 +357,7 @@ describe('TikTokLiveNotifier', () => {
                 version: '1.0.0',
                 user: undefined,
                 channels: {
-                    fetch: jest.fn<(id: string) => Promise<any>>(),
+                    fetch: vi.fn<(id: string) => Promise<any>>(),
                 },
             } as unknown as ExtendedClient;
 
@@ -379,13 +386,13 @@ describe('TikTokLiveNotifier', () => {
             );
 
             const mockChannel = {
-                isTextBased: jest.fn(() => true),
-                send: jest.fn<() => Promise<any>>().mockResolvedValue({} as any),
+                isTextBased: vi.fn(function () {
+                    return true;
+                }),
+                send: vi.fn<() => Promise<any>>().mockResolvedValue({} as any),
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
-                mockChannel as any
-            );
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(mockChannel as any);
 
             notifier = new TikTokLiveNotifier(mockClient, mockLogger);
             const callback = scheduledCallbacks[scheduledCallbacks.length - 1];
@@ -408,13 +415,13 @@ describe('TikTokLiveNotifier', () => {
             );
 
             const mockChannel = {
-                isTextBased: jest.fn(() => true),
-                send: jest.fn<() => Promise<any>>().mockResolvedValue({} as any),
+                isTextBased: vi.fn(function () {
+                    return true;
+                }),
+                send: vi.fn<() => Promise<any>>().mockResolvedValue({} as any),
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
-                mockChannel as any
-            );
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(mockChannel as any);
 
             notifier = new TikTokLiveNotifier(mockClient, mockLogger);
             const callback = scheduledCallbacks[scheduledCallbacks.length - 1];
@@ -555,13 +562,13 @@ describe('TikTokLiveNotifier', () => {
             );
 
             const mockChannel = {
-                isTextBased: jest.fn(() => true),
-                send: jest.fn<() => Promise<any>>().mockResolvedValue({} as any),
+                isTextBased: vi.fn(function () {
+                    return true;
+                }),
+                send: vi.fn<() => Promise<any>>().mockResolvedValue({} as any),
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
-                mockChannel as any
-            );
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(mockChannel as any);
 
             notifier = new TikTokLiveNotifier(mockClient, mockLogger);
             const callback = scheduledCallbacks[scheduledCallbacks.length - 1];
@@ -584,13 +591,13 @@ describe('TikTokLiveNotifier', () => {
             );
 
             const mockChannel = {
-                isTextBased: jest.fn(() => true),
-                send: jest.fn<() => Promise<any>>().mockResolvedValue({} as any),
+                isTextBased: vi.fn(function () {
+                    return true;
+                }),
+                send: vi.fn<() => Promise<any>>().mockResolvedValue({} as any),
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
-                mockChannel as any
-            );
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(mockChannel as any);
 
             mockSetThumbnail.mockClear();
             notifier = new TikTokLiveNotifier(mockClient, mockLogger);
@@ -609,13 +616,13 @@ describe('TikTokLiveNotifier', () => {
             process.env.TIKTOK_LIVE_CHANNEL_IDS = '123456789';
 
             const mockChannel = {
-                isTextBased: jest.fn(() => true),
-                send: jest.fn<() => Promise<any>>().mockResolvedValue({} as any),
+                isTextBased: vi.fn(function () {
+                    return true;
+                }),
+                send: vi.fn<() => Promise<any>>().mockResolvedValue({} as any),
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
-                mockChannel as any
-            );
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(mockChannel as any);
 
             notifier = new TikTokLiveNotifier(mockClient, mockLogger);
             const callback = scheduledCallbacks[scheduledCallbacks.length - 1];
@@ -637,13 +644,13 @@ describe('TikTokLiveNotifier', () => {
             );
 
             const mockChannel = {
-                isTextBased: jest.fn(() => true),
-                send: jest.fn<() => Promise<any>>().mockResolvedValue({} as any),
+                isTextBased: vi.fn(function () {
+                    return true;
+                }),
+                send: vi.fn<() => Promise<any>>().mockResolvedValue({} as any),
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
-                mockChannel as any
-            );
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(mockChannel as any);
 
             notifier = new TikTokLiveNotifier(mockClient, mockLogger);
             const callback = scheduledCallbacks[scheduledCallbacks.length - 1];
@@ -671,13 +678,13 @@ describe('TikTokLiveNotifier', () => {
             );
 
             const mockChannel = {
-                isTextBased: jest.fn(() => true),
-                send: jest.fn<() => Promise<any>>().mockResolvedValue({} as any),
+                isTextBased: vi.fn(function () {
+                    return true;
+                }),
+                send: vi.fn<() => Promise<any>>().mockResolvedValue({} as any),
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
-                mockChannel as any
-            );
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(mockChannel as any);
 
             notifier = new TikTokLiveNotifier(mockClient, mockLogger);
             const callback = scheduledCallbacks[scheduledCallbacks.length - 1];
@@ -700,13 +707,13 @@ describe('TikTokLiveNotifier', () => {
             );
 
             const mockChannel = {
-                isTextBased: jest.fn(() => true),
-                send: jest.fn<() => Promise<any>>().mockResolvedValue({} as any),
+                isTextBased: vi.fn(function () {
+                    return true;
+                }),
+                send: vi.fn<() => Promise<any>>().mockResolvedValue({} as any),
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
-                mockChannel as any
-            );
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(mockChannel as any);
 
             notifier = new TikTokLiveNotifier(mockClient, mockLogger);
             const callback = scheduledCallbacks[scheduledCallbacks.length - 1];
@@ -763,7 +770,7 @@ describe('TikTokLiveNotifier', () => {
                 })
             );
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(null as any);
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(null as any);
 
             notifier = new TikTokLiveNotifier(mockClient, mockLogger);
             const callback = scheduledCallbacks[scheduledCallbacks.length - 1];
@@ -785,10 +792,12 @@ describe('TikTokLiveNotifier', () => {
             );
 
             const mockVoiceChannel = {
-                isTextBased: jest.fn(() => false),
+                isTextBased: vi.fn(function () {
+                    return false;
+                }),
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(
                 mockVoiceChannel as any
             );
 
@@ -812,10 +821,12 @@ describe('TikTokLiveNotifier', () => {
             );
 
             const mockChannelNoSend = {
-                isTextBased: jest.fn(() => true),
+                isTextBased: vi.fn(function () {
+                    return true;
+                }),
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(
                 mockChannelNoSend as any
             );
 
@@ -841,11 +852,13 @@ describe('TikTokLiveNotifier', () => {
             );
 
             const mockChannelSendNotFunction = {
-                isTextBased: jest.fn(() => true),
+                isTextBased: vi.fn(function () {
+                    return true;
+                }),
                 send: 'not a function',
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(
                 mockChannelSendNotFunction as any
             );
 
@@ -872,13 +885,13 @@ describe('TikTokLiveNotifier', () => {
 
             const sendError = new Error('Send failed');
             const mockChannel = {
-                isTextBased: jest.fn(() => true),
-                send: jest.fn<() => Promise<any>>().mockRejectedValue(sendError),
+                isTextBased: vi.fn(function () {
+                    return true;
+                }),
+                send: vi.fn<() => Promise<any>>().mockRejectedValue(sendError),
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
-                mockChannel as any
-            );
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(mockChannel as any);
 
             notifier = new TikTokLiveNotifier(mockClient, mockLogger);
             const callback = scheduledCallbacks[scheduledCallbacks.length - 1];
@@ -901,13 +914,13 @@ describe('TikTokLiveNotifier', () => {
             );
 
             const mockChannel = {
-                isTextBased: jest.fn(() => true),
-                send: jest.fn<() => Promise<any>>().mockRejectedValue('String error'),
+                isTextBased: vi.fn(function () {
+                    return true;
+                }),
+                send: vi.fn<() => Promise<any>>().mockRejectedValue('String error'),
             };
 
-            (mockClient.channels.fetch as jest.Mock<(id: string) => Promise<any>>).mockResolvedValue(
-                mockChannel as any
-            );
+            (mockClient.channels.fetch as Mock<(id: string) => Promise<any>>).mockResolvedValue(mockChannel as any);
 
             notifier = new TikTokLiveNotifier(mockClient, mockLogger);
             const callback = scheduledCallbacks[scheduledCallbacks.length - 1];

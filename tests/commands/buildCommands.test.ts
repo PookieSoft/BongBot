@@ -1,92 +1,91 @@
-import { jest, describe, test, expect, beforeEach } from '@jest/globals';
+import { vi, describe, test, expect, beforeEach } from 'vitest';
 import { Collection } from 'discord.js';
 import type { ExtendedClient } from '@pookiesoft/bongbot-core';
 
 // Core imports SQLite, whose module initialization needs the real filesystem API.
-jest.unmock('fs');
 const { Caller } = await import('@pookiesoft/bongbot-core');
 const commandCount = 29;
 // Mock all command modules
-jest.unstable_mockModule('../../src/commands/arab.js', () => ({
+vi.doMock('../../src/commands/arab.js', () => ({
     default: { data: { name: 'arab', toJSON: () => ({ name: 'arab' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/callirap.js', () => ({
+vi.doMock('../../src/commands/callirap.js', () => ({
     default: { data: { name: 'callirap', toJSON: () => ({ name: 'callirap' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/chat_ai.js', () => ({
+vi.doMock('../../src/commands/chat_ai.js', () => ({
     default: { data: { name: 'chat_ai', toJSON: () => ({ name: 'chat_ai' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/cherry.js', () => ({
+vi.doMock('../../src/commands/cherry.js', () => ({
     default: { data: { name: 'cherry', toJSON: () => ({ name: 'cherry' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/classic.js', () => ({
+vi.doMock('../../src/commands/classic.js', () => ({
     default: { data: { name: 'classic', toJSON: () => ({ name: 'classic' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/club_kid.js', () => ({
+vi.doMock('../../src/commands/club_kid.js', () => ({
     default: { data: { name: 'club_kid', toJSON: () => ({ name: 'club_kid' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/creeper.js', () => ({
+vi.doMock('../../src/commands/creeper.js', () => ({
     default: { data: { name: 'creeper', toJSON: () => ({ name: 'creeper' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/cringe.js', () => ({
+vi.doMock('../../src/commands/cringe.js', () => ({
     default: { data: { name: 'cringe', toJSON: () => ({ name: 'cringe' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/dance.js', () => ({
+vi.doMock('../../src/commands/dance.js', () => ({
     default: { data: { name: 'dance', toJSON: () => ({ name: 'dance' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/die.js', () => ({
+vi.doMock('../../src/commands/die.js', () => ({
     default: { data: { name: 'die', toJSON: () => ({ name: 'die' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/funk.js', () => ({
+vi.doMock('../../src/commands/funk.js', () => ({
     default: { data: { name: 'funk', toJSON: () => ({ name: 'funk' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/help.js', () => ({
+vi.doMock('../../src/commands/help.js', () => ({
     default: { data: { name: 'help', toJSON: () => ({ name: 'help' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/hentai.js', () => ({
+vi.doMock('../../src/commands/hentai.js', () => ({
     default: { data: { name: 'hentai', toJSON: () => ({ name: 'hentai' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/hoe.js', () => ({
+vi.doMock('../../src/commands/hoe.js', () => ({
     default: { data: { name: 'hoe', toJSON: () => ({ name: 'hoe' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/info.js', () => ({
+vi.doMock('../../src/commands/info.js', () => ({
     default: { data: { name: 'info', toJSON: () => ({ name: 'info' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/mirasi.js', () => ({
+vi.doMock('../../src/commands/mirasi.js', () => ({
     default: { data: { name: 'mirasi', toJSON: () => ({ name: 'mirasi' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/no.js', () => ({
+vi.doMock('../../src/commands/no.js', () => ({
     default: { data: { name: 'no', toJSON: () => ({ name: 'no' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/ping.js', () => ({
+vi.doMock('../../src/commands/ping.js', () => ({
     default: { data: { name: 'ping', toJSON: () => ({ name: 'ping' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/roll.js', () => ({
+vi.doMock('../../src/commands/roll.js', () => ({
     default: { data: { name: 'roll', toJSON: () => ({ name: 'roll' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/seachicken.js', () => ({
+vi.doMock('../../src/commands/seachicken.js', () => ({
     default: { data: { name: 'seachicken', toJSON: () => ({ name: 'seachicken' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/userinfo.js', () => ({
+vi.doMock('../../src/commands/userinfo.js', () => ({
     default: { data: { name: 'userinfo', toJSON: () => ({ name: 'userinfo' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/vape.js', () => ({
+vi.doMock('../../src/commands/vape.js', () => ({
     default: { data: { name: 'vape', toJSON: () => ({ name: 'vape' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/yes.js', () => ({
+vi.doMock('../../src/commands/yes.js', () => ({
     default: { data: { name: 'yes', toJSON: () => ({ name: 'yes' }) } },
 }));
-jest.unstable_mockModule('../../src/commands/you.js', () => ({
+vi.doMock('../../src/commands/you.js', () => ({
     default: { data: { name: 'you', toJSON: () => ({ name: 'you' }) } },
 }));
 
 // Mock bongbot-ptero to avoid loading native dependencies
-jest.unstable_mockModule('@pookiesoft/bongbot-ptero', () => ({
+vi.doMock('@pookiesoft/bongbot-ptero', () => ({
     pterodactyl: { data: { name: 'pterodactyl', toJSON: () => ({ name: 'pterodactyl' }) } },
 }));
 
 // Mock bongbot-quote package
-jest.unstable_mockModule('@pookiesoft/bongbot-quote', () => ({
+vi.doMock('@pookiesoft/bongbot-quote', () => ({
     quotedb: { data: { name: 'quote', toJSON: () => ({ name: 'quote' }) } },
 }));
 
@@ -181,7 +180,7 @@ test.each([
 ])('%s searches through the configured Booru provider', async (name, tag) => {
     process.env.IMAGE_PROVIDER = 'safebooru';
     process.env.ALLOW_AI_IMAGES = 'false';
-    const get = jest.spyOn(Caller.prototype, 'get').mockResolvedValue([]);
+    const get = vi.spyOn(Caller.prototype, 'get').mockResolvedValue([]);
     try {
         const client = { commands: new Collection() } as unknown as ExtendedClient;
         buildCommands(client);
@@ -210,7 +209,7 @@ test('downloads an image through Core binary HTTP and returns a Discord attachme
     process.env.IMAGE_PROVIDER = 'safebooru';
     const bytes = Buffer.from('image bytes');
     const url = 'https://safebooru.org/images/example.png';
-    const get = jest
+    const get = vi
         .spyOn(Caller.prototype, 'get')
         .mockResolvedValueOnce([{ id: 1, rating: 'general', file_url: url }])
         .mockResolvedValueOnce({ data: bytes, contentType: 'image/png' });

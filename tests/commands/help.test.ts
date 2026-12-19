@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, expect } from 'vitest';
 import { setupMockCleanup } from '../utils/testSetup.js';
 import { testCommandStructure, createMockInteraction, createMockClient } from '../utils/commandTestUtils.js';
 import helpCommand from '../../src/commands/help.js';
@@ -24,7 +24,7 @@ describe('help command execution', () => {
         const interaction = {
             ...createMockInteraction({}),
             options: {
-                getString: jest.fn().mockReturnValue(null),
+                getString: vi.fn().mockReturnValue(null),
             },
         } as unknown as ChatInputCommandInteraction;
 
@@ -54,7 +54,7 @@ describe('help command execution', () => {
         const interaction = {
             ...createMockInteraction({}),
             options: {
-                getString: jest.fn().mockReturnValue('testcommand'),
+                getString: vi.fn().mockReturnValue('testcommand'),
             },
         } as unknown as ChatInputCommandInteraction;
 
@@ -81,7 +81,7 @@ describe('help command execution', () => {
         const interaction = {
             ...createMockInteraction({}),
             options: {
-                getString: jest.fn().mockReturnValue('testcommand'),
+                getString: vi.fn().mockReturnValue('testcommand'),
             },
         } as unknown as ChatInputCommandInteraction;
 
@@ -108,7 +108,7 @@ describe('help command execution', () => {
         const interaction = {
             ...createMockInteraction({}),
             options: {
-                getString: jest.fn().mockReturnValue('simplecommand'),
+                getString: vi.fn().mockReturnValue('simplecommand'),
             },
         } as unknown as ChatInputCommandInteraction;
 

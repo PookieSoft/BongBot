@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
 import type {
     Client,
     ChatInputCommandInteraction,
@@ -30,17 +30,17 @@ const mockApis = {
     },
 };
 
-jest.unstable_mockModule('../../src/config/index.js', () => ({
+vi.doMock('../../src/config/index.js', () => ({
     apis: mockApis,
 }));
 
 // Mock embedBuilder
-const mockConstructEmbedWithRandomFile = jest.fn();
-const mockConstructEmbedWithAttachment = jest.fn();
-const mockAddFooter = jest.fn();
-const mockBuild = jest.fn();
+const mockConstructEmbedWithRandomFile = vi.fn();
+const mockConstructEmbedWithAttachment = vi.fn();
+const mockAddFooter = vi.fn();
+const mockBuild = vi.fn();
 
-jest.unstable_mockModule('../../src/helpers/embedBuilder.js', () => ({
+vi.doMock('../../src/helpers/embedBuilder.js', () => ({
     default: class EMBED_BUILDER {
         constructEmbedWithRandomFile = mockConstructEmbedWithRandomFile;
         constructEmbedWithAttachment = mockConstructEmbedWithAttachment;
@@ -63,7 +63,7 @@ describe('chat_ai command execution', () => {
     let mockInteraction: ChatInputCommandInteraction<CacheType>;
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
 
         apis.openai.active = true;
         apis.googleai.active = false;
@@ -77,7 +77,7 @@ describe('chat_ai command execution', () => {
         });
 
         const mockGuildMemberManager = {
-            fetch: jest.fn<() => Promise<GuildMember>>().mockResolvedValue({ nickname: 'test_user' } as GuildMember),
+            fetch: vi.fn<() => Promise<GuildMember>>().mockResolvedValue({ nickname: 'test_user' } as GuildMember),
         } as unknown as GuildMemberManager;
 
         const mockGuild = {
@@ -92,7 +92,7 @@ describe('chat_ai command execution', () => {
         mockInteraction = {
             ...createMockInteraction({}),
             options: {
-                getString: jest.fn().mockReturnValue('test input'),
+                getString: vi.fn().mockReturnValue('test input'),
             },
             guildId: 'test_server',
             guild: mockGuild,
@@ -130,7 +130,7 @@ describe('chat_ai command execution', () => {
 
     it('should handle legacy commands', async () => {
         const mockGuildMemberManager = {
-            fetch: jest.fn<() => Promise<GuildMember>>().mockResolvedValue({ nickname: 'test_user' } as GuildMember),
+            fetch: vi.fn<() => Promise<GuildMember>>().mockResolvedValue({ nickname: 'test_user' } as GuildMember),
         } as unknown as GuildMemberManager;
 
         const mockMsg = {
@@ -190,12 +190,12 @@ describe('chat_ai command execution', () => {
 
         // Second message to test history functionality
         const mockGuildMemberManager = {
-            fetch: jest.fn<() => Promise<GuildMember>>().mockResolvedValue({ nickname: 'test_user' } as GuildMember),
+            fetch: vi.fn<() => Promise<GuildMember>>().mockResolvedValue({ nickname: 'test_user' } as GuildMember),
         } as unknown as GuildMemberManager;
 
         const secondInteraction = {
             options: {
-                getString: jest.fn().mockReturnValue('follow up message'),
+                getString: vi.fn().mockReturnValue('follow up message'),
                 data: [],
             },
             user: {
@@ -217,14 +217,14 @@ describe('chat_ai command execution', () => {
         apis.googleai.active = false;
 
         const mockGuildMemberManager = {
-            fetch: jest.fn<() => Promise<GuildMember>>().mockResolvedValue({ nickname: 'test_user' } as GuildMember),
+            fetch: vi.fn<() => Promise<GuildMember>>().mockResolvedValue({ nickname: 'test_user' } as GuildMember),
         } as unknown as GuildMemberManager;
 
         // Fill up the history to exceed MAX_HISTORY_LENGTH (100)
         for (let i = 0; i < 51; i++) {
             const testInteraction = {
                 options: {
-                    getString: jest.fn().mockReturnValue(`message ${i}`),
+                    getString: vi.fn().mockReturnValue(`message ${i}`),
                     data: [],
                 },
                 user: {
@@ -269,7 +269,7 @@ describe('chat_ai command execution', () => {
         apis.googleai.active = false;
 
         const mockGuildMemberManager = {
-            fetch: jest.fn<() => Promise<GuildMember>>().mockResolvedValue({
+            fetch: vi.fn<() => Promise<GuildMember>>().mockResolvedValue({
                 nickname: null,
                 user: { globalName: 'GlobalUserName' },
             } as unknown as GuildMember),
@@ -292,7 +292,7 @@ describe('chat_ai command execution', () => {
         apis.googleai.active = false;
 
         const mockGuildMemberManager = {
-            fetch: jest.fn<() => Promise<GuildMember>>().mockResolvedValue({
+            fetch: vi.fn<() => Promise<GuildMember>>().mockResolvedValue({
                 nickname: null,
                 user: { globalName: 'GlobalUserName' },
             } as unknown as GuildMember),
@@ -315,13 +315,13 @@ describe('chat_ai command execution', () => {
 
     it('should throw error when input is null', async () => {
         const mockGuildMemberManager = {
-            fetch: jest.fn<() => Promise<GuildMember>>().mockResolvedValue({ nickname: 'test_user' } as GuildMember),
+            fetch: vi.fn<() => Promise<GuildMember>>().mockResolvedValue({ nickname: 'test_user' } as GuildMember),
         } as unknown as GuildMemberManager;
 
         const mockInteractionNoInput = {
             ...mockInteraction,
             options: {
-                getString: jest.fn().mockReturnValue(null),
+                getString: vi.fn().mockReturnValue(null),
             },
             guild: {
                 members: mockGuildMemberManager,
@@ -334,7 +334,7 @@ describe('chat_ai command execution', () => {
 
     it('should throw error when serverId is null', async () => {
         const mockGuildMemberManager = {
-            fetch: jest.fn<() => Promise<GuildMember>>().mockResolvedValue({ nickname: 'test_user' } as GuildMember),
+            fetch: vi.fn<() => Promise<GuildMember>>().mockResolvedValue({ nickname: 'test_user' } as GuildMember),
         } as unknown as GuildMemberManager;
 
         const mockInteractionNoServer = {
@@ -353,7 +353,7 @@ describe('chat_ai command execution', () => {
 
     it('should throw error when authorId is null', async () => {
         const mockGuildMemberManager = {
-            fetch: jest.fn<() => Promise<GuildMember>>().mockResolvedValue({
+            fetch: vi.fn<() => Promise<GuildMember>>().mockResolvedValue({
                 nickname: null,
                 user: { globalName: null },
             } as unknown as GuildMember),

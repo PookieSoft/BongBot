@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { vi, describe, test, expect, beforeEach, afterEach } from 'vitest';
 import type { ChatInputCommandInteraction, User, GuildMember, Guild, CacheType } from 'discord.js';
 
 // Import the command directly without mocking discord.js
@@ -34,7 +34,9 @@ describe('userinfo command execution', () => {
             id,
             bot: isBot,
             createdTimestamp: mockDate.getTime(),
-            displayAvatarURL: jest.fn(() => `http://example.com/${username}_avatar.jpg`),
+            displayAvatarURL: vi.fn(function () {
+                return `http://example.com/${username}_avatar.jpg`;
+            }),
         }) as unknown as User;
 
     // Common mock member factory
@@ -43,7 +45,9 @@ describe('userinfo command execution', () => {
             joinedTimestamp: mockDate.getTime(),
             roles: {
                 cache: {
-                    map: jest.fn((fn: any) => roles.map(fn)),
+                    map: vi.fn(function (fn: any) {
+                        return roles.map(fn);
+                    }),
                 },
             },
         }) as unknown as GuildMember;
@@ -55,10 +59,12 @@ describe('userinfo command execution', () => {
 
     const createUserInfoMockInteraction = (targetUser: User | null = null) => {
         return {
-            inGuild: jest.fn(() => true),
+            inGuild: vi.fn(function () {
+                return true;
+            }),
             guild: {
                 members: {
-                    fetch: jest.fn<(id: string) => Promise<GuildMember>>(async (id: string) => {
+                    fetch: vi.fn<(id: string) => Promise<GuildMember>>(async (id: string) => {
                         if (id === mockUser.id) return mockMember;
                         if (id === mockTargetUser.id) return mockTargetMember;
                         throw new Error('Member not found');
@@ -67,17 +73,19 @@ describe('userinfo command execution', () => {
             } as unknown as Guild,
             user: mockUser,
             options: {
-                getUser: jest.fn(() => targetUser),
+                getUser: vi.fn(function () {
+                    return targetUser;
+                }),
             },
         } as unknown as ChatInputCommandInteraction<CacheType>;
     };
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
     });
 
     test('should return info card for the interaction user if no target is provided', async () => {
@@ -122,7 +130,9 @@ describe('userinfo command execution', () => {
 
     test('should return error message when not in a guild', async () => {
         const mockInteraction = createUserInfoMockInteraction();
-        (mockInteraction as any).inGuild = jest.fn(() => false);
+        (mockInteraction as any).inGuild = vi.fn(function () {
+            return false;
+        });
 
         const result = await userinfoCommand.execute(mockInteraction);
 
@@ -134,10 +144,12 @@ describe('userinfo command execution', () => {
         const botMember = createMockMember(['@everyone', '@bot']);
 
         const mockInteraction = {
-            inGuild: jest.fn(() => true),
+            inGuild: vi.fn(function () {
+                return true;
+            }),
             guild: {
                 members: {
-                    fetch: jest.fn<(id: string) => Promise<GuildMember>>(async (id: string) => {
+                    fetch: vi.fn<(id: string) => Promise<GuildMember>>(async (id: string) => {
                         if (id === botUser.id) return botMember;
                         throw new Error('Member not found');
                     }),
@@ -145,7 +157,9 @@ describe('userinfo command execution', () => {
             } as unknown as Guild,
             user: mockUser,
             options: {
-                getUser: jest.fn(() => botUser),
+                getUser: vi.fn(function () {
+                    return botUser;
+                }),
             },
         } as unknown as ChatInputCommandInteraction<CacheType>;
 
@@ -159,15 +173,19 @@ describe('userinfo command execution', () => {
         const noRolesMember = createMockMember([]);
 
         const mockInteraction = {
-            inGuild: jest.fn(() => true),
+            inGuild: vi.fn(function () {
+                return true;
+            }),
             guild: {
                 members: {
-                    fetch: jest.fn<(id: string) => Promise<GuildMember>>(async () => noRolesMember),
+                    fetch: vi.fn<(id: string) => Promise<GuildMember>>(async () => noRolesMember),
                 },
             } as unknown as Guild,
             user: mockUser,
             options: {
-                getUser: jest.fn(() => null),
+                getUser: vi.fn(function () {
+                    return null;
+                }),
             },
         } as unknown as ChatInputCommandInteraction<CacheType>;
 
@@ -179,17 +197,21 @@ describe('userinfo command execution', () => {
 
     test('should handle errors and return error response', async () => {
         const mockInteraction = {
-            inGuild: jest.fn(() => true),
+            inGuild: vi.fn(function () {
+                return true;
+            }),
             guild: {
                 members: {
-                    fetch: jest.fn<(id: string) => Promise<GuildMember>>(async () => {
+                    fetch: vi.fn<(id: string) => Promise<GuildMember>>(async () => {
                         throw new Error('Failed to fetch member');
                     }),
                 },
             } as unknown as Guild,
             user: mockUser,
             options: {
-                getUser: jest.fn(() => null),
+                getUser: vi.fn(function () {
+                    return null;
+                }),
             },
             commandName: 'usercard',
         } as unknown as ChatInputCommandInteraction<CacheType>;

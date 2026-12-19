@@ -1,11 +1,11 @@
+import { vi, describe, test, expect, beforeEach } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { setupStandardTestEnvironment, server } from '../utils/testSetup.js';
 import { mockBody } from '../mocks/handlers.js';
-import { jest } from '@jest/globals';
 
 // Mock the LOGGER module
-const mockLog = jest.fn();
-jest.unstable_mockModule('../../src/services/logging_service.js', () => ({
+const mockLog = vi.fn();
+vi.doMock('../../src/services/logging_service.js', () => ({
     default: {
         log: mockLog,
     },
@@ -18,7 +18,7 @@ describe('caller helper', () => {
     setupStandardTestEnvironment();
 
     beforeEach(() => {
-        jest.resetAllMocks();
+        vi.resetAllMocks();
     });
 
     describe('default export (get/post functions)', () => {

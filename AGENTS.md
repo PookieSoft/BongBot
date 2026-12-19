@@ -8,7 +8,7 @@ A Discord bot built in TypeScript, running on Node in Docker. It has its own com
 
 - Bot: TypeScript, Node 24 (distroless Docker image)
 - Bundler: esbuild
-- Testing: Jest with ts-jest (ESM), MSW
+- Testing: Vitest (`@vitest/coverage-v8`), MSW
 - Core Library: @pookiesoft/bongbot-core
 
 ## Code Conventions
@@ -102,10 +102,13 @@ npm run dev
 npm test
 
 # Run a single test file
-NODE_OPTIONS=--experimental-vm-modules npx jest tests/commands/ping.test.ts
+npx vitest run tests/commands/ping.test.ts
 
 # Run tests matching a pattern
-NODE_OPTIONS=--experimental-vm-modules npx jest --testNamePattern="should return"
+npx vitest run -t "should return"
+
+# Watch mode
+npx vitest
 ```
 
 ### Entry Point and Bot Lifecycle
@@ -136,21 +139,23 @@ Commands are registered in `src/commands/buildCommands.ts` - add new commands to
 
 ### Configuration
 
-`src/config/index.ts` centralises BongBot's own environment variables. `media.file_root` switches between `./src/` (tests) and `./dist/` (production) based on `JEST_WORKER_ID`.
+`src/config/index.ts` centralises BongBot's own environment variables. `media.file_root` switches between `./src/` (tests) and `./dist/` (production) based on `JEST_WORKER_ID`, which `vitest.config.ts` sets for the test run.
 
 ### Testing Setup
 
-Tests use Jest with ESM support (`NODE_OPTIONS=--experimental-vm-modules`, set by `npm test`) and MSW for HTTP mocking. Configuration lives in `jest.config.ts`:
+Tests use **Vitest** (not Jest; the project migrated away from Jest) with MSW for HTTP mocking. Configuration lives in `vitest.config.ts`:
 
-- `tests/setup.ts`: Global MSW server lifecycle (listen/reset/close), plus global mocks for `fs` and `better-sqlite3`
+- `tests/setup.ts`: Global MSW server lifecycle (listen/reset/close) and a `better-sqlite3` mock for the local loggers
 - `tests/mocks/server.ts`: MSW server instance
 - `tests/mocks/handlers.ts`: Default HTTP handlers
 - `tests/utils/`: Shared helpers for command structure tests and test scenarios
 
-Jest conventions:
+Vitest conventions:
 
-- Import test APIs from `@jest/globals` (`import { jest } from '@jest/globals'`).
-- Mock ES modules with `jest.unstable_mockModule(path, factory)` followed by `await import(...)` of the module under test.
+- Import test APIs explicitly from `vitest` (`import { vi, describe, it, expect } from 'vitest'`); globals are not enabled. Do not use `jest.*` or `@jest/globals`.
+- Mock modules with `vi.doMock(path, factory)` followed by `await import(...)` of the module under test, or with hoisted `vi.mock` plus `vi.hoisted` for shared mock state.
+- Mocks used with `new` need `function` implementations (`mockImplementation(function () { ... })`); arrow functions cannot be constructed.
+- `clearMocks` is disabled (matching Jest's default): call history persists across tests until a test clears it, so call `vi.clearAllMocks()` in `beforeEach` where needed.
 - For tests requiring custom handlers, import `setupServer` from `msw/node` and create a local server.
-- Use `jest.useFakeTimers()` for time-dependent tests.
+- Use `vi.useFakeTimers()` for time-dependent tests.
 - `npm test` writes `coverage/coverage-summary.json`, `coverage/lcov.info` and `test-results/junit.xml`, which the shared CI reads. Keep those reporters when changing the config.

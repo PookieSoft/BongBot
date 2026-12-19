@@ -1,6 +1,7 @@
 /**
  * @fileoverview Common test scenarios and patterns to eliminate duplication
  */
+import { describe, it, expect } from 'vitest';
 
 import { CommandInteraction } from 'discord.js';
 import { ExpectedResult } from './interfaces.js';
