@@ -26,8 +26,7 @@ The rules in this file are specific to this project and take precedence over the
     - `commands/` - Slash commands
         - `buildCommands.ts` - Builds the command list, including microbot commands
     - `config/` - Environment variable config (`index.ts`) and `validateRequiredConfig`
-    - `helpers/` - Local helpers (`caller.ts`, `errorBuilder.ts`, `embedBuilder.ts`, `utilities.ts`, `randomFile.ts`, `interfaces.ts`)
-    - `loggers/`, `services/` - Local logging (SQLite and file loggers)
+    - `helpers/` - Local helpers (`caller.ts`, `errorBuilder.ts`, `embedBuilder.ts`, `randomFile.ts`, `interfaces.ts`)
     - `files/`, `clubkid/` - Media files used by commands
     - `responses/` - Media files used by the chatbot and error responses
 - `tests/` - Test files, mirroring the `src/` layout
@@ -52,7 +51,7 @@ The following are imported from `@pookiesoft/bongbot-core` and should NOT be dup
 - `validateRequiredConfig` - Config validation utility
 - `ExtendedClient`, `Logger` - TypeScript interfaces
 
-`src/helpers/` (`caller.ts`, `errorBuilder.ts`, `embedBuilder.ts`) and `src/loggers/` still hold local copies that predate bongbot-core. Use the core versions in new code, and migrate existing callers when you touch them.
+`src/helpers/` (`caller.ts`, `errorBuilder.ts`, `embedBuilder.ts`) still holds local copies that predate bongbot-core. Use the core versions in new code, and migrate existing callers when you touch them.
 
 ## Microbot Packages
 
@@ -145,7 +144,7 @@ Commands are registered in `src/commands/buildCommands.ts` - add new commands to
 
 Tests use **Vitest** (not Jest; the project migrated away from Jest) with MSW for HTTP mocking. Configuration lives in `vitest.config.ts`:
 
-- `tests/setup.ts`: Global MSW server lifecycle (listen/reset/close) and a `better-sqlite3` mock for the local loggers
+- `tests/setup.ts`: Global MSW server lifecycle (listen/reset/close), and a silent logger registered over core's `default` logger so tests never write to `logs/`
 - `tests/mocks/server.ts`: MSW server instance
 - `tests/mocks/handlers.ts`: Default HTTP handlers
 - `tests/utils/`: Shared helpers for command structure tests and test scenarios

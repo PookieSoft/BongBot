@@ -33,7 +33,7 @@ BongBot follows a **layered architecture** with three primary tiers:
                            │
 ┌──────────────────────────▼──────────────────────────────────────┐
 │                  Service/Helper Layer                           │
-│    (src/services/, src/helpers/, src/loggers/, src/config/)     │
+│              (src/helpers/, src/config/)                        │
 │   Database access, HTTP calls, logging, embed building          │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -92,50 +92,9 @@ export default {
 };
 ```
 
-### 1.4 Service Layer
+### 1.4 Logging
 
-#### LoggerService Singleton
-
-**File: `src/services/logging_service.ts`**
-
-Provides logger factory with multiple implementations:
-
-```typescript
-export default {
-    get default(): Logger {
-        // Returns FileLogger if DEFAULT_LOGGER=file, else DefaultLogger
-    },
-    async log(error: any) {
-        /* Legacy compatibility wrapper */
-    },
-    closeAll() {
-        /* Cleanup for graceful shutdown */
-    },
-};
-
-class LoggerService {
-    private connections: Map<string, Logger> = new Map();
-    // Singleton pattern with lazy-loaded logger instances
-}
-```
-
-**Logger Implementations:**
-
-| Logger        | File                            | Storage                 | Use Case          |
-| ------------- | ------------------------------- | ----------------------- | ----------------- |
-| DefaultLogger | `src/loggers/default_logger.ts` | SQLite database by date | Production        |
-| FileLogger    | `src/loggers/file_logger.ts`    | Flat file by session ID | Local development |
-
-Both implement the `Logger` interface:
-
-```typescript
-interface Logger {
-    info(message: string, stack?: string): void;
-    debug(message: string, stack?: string): void;
-    error(error: Error): void;
-    close?(): void;
-}
-```
+BongBot logs through `LOGGER` from `@pookiesoft/bongbot-core`, the same logger the Quote and Ptero packages use, so every log line lands in one daily `logs/YYYY-MM-DD.db` with one schema. `DEFAULT_LOGGER=file` switches to core's file logger. See core's README for the `Logger` interface and `LOGGER.register`.
 
 ### 1.5 Helper/Data Layer
 
@@ -225,11 +184,10 @@ No formal `Command` interface exists. Commands are loosely typed objects. This i
 
 **Severity: Low**
 
-| Pattern                           | Example                    |
-| --------------------------------- | -------------------------- |
-| Default object literal            | `src/commands/ping.ts`     |
-| Default function exports          | `src/helpers/caller.ts`    |
-| Default class with static methods | `src/helpers/utilities.ts` |
+| Pattern                  | Example                 |
+| ------------------------ | ----------------------- |
+| Default object literal   | `src/commands/ping.ts`  |
+| Default function exports | `src/helpers/caller.ts` |
 
 #### 2.2.2 Direct Singleton Access
 
@@ -313,8 +271,7 @@ export interface CommandOption {
 }
 
 export type CommandResponse =
-    | string
-    | { embeds: EmbedBuilder[]; files?: AttachmentBuilder[]; ephemeral?: boolean; isError?: boolean };
+    string | { embeds: EmbedBuilder[]; files?: AttachmentBuilder[]; ephemeral?: boolean; isError?: boolean };
 ```
 
 **Impact:**
