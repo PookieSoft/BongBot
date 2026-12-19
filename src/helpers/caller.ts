@@ -1,4 +1,4 @@
-import LOGGER from '../services/logging_service.js';
+import { LOGGER } from '@pookiesoft/bongbot-core';
 
 export default { get, post };
 

@@ -3,10 +3,11 @@ import { http, HttpResponse } from 'msw';
 import { setupStandardTestEnvironment, server } from '../utils/testSetup.js';
 import { mockBody } from '../mocks/handlers.js';
 
-// Mock the LOGGER module
+// Mock core's LOGGER
 const mockLog = vi.fn();
-vi.doMock('../../src/services/logging_service.js', () => ({
-    default: {
+vi.doMock('@pookiesoft/bongbot-core', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@pookiesoft/bongbot-core')>()),
+    LOGGER: {
         log: mockLog,
     },
 }));
