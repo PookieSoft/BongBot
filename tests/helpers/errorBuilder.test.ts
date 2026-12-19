@@ -25,9 +25,10 @@ const mockEmbedBuilder = vi.fn().mockImplementation(function () {
     };
 });
 
-// Mock logging before import
-vi.doMock('../../src/services/logging_service.js', () => ({
-    default: {
+// Mock core's LOGGER before import
+vi.doMock('@pookiesoft/bongbot-core', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@pookiesoft/bongbot-core')>()),
+    LOGGER: {
         log: mockLog,
     },
 }));
