@@ -4,6 +4,7 @@
  * Provides standardized tests for Discord slash command structure validation.
  * Eliminates duplication across command test files.
  */
+import { describe, test, expect } from 'vitest';
 import { SlashCommandBuilder } from 'discord.js';
 import { Command } from './interfaces.js';
 

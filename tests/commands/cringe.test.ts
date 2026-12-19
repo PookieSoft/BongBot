@@ -1,15 +1,15 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, test, expect, beforeEach, afterEach } from 'vitest';
 import type { Client, ChatInputCommandInteraction, CacheType } from 'discord.js';
 
 // Mock functions must be defined before unstable_mockModule
-const mockBuild = jest.fn<() => Promise<any>>().mockResolvedValue({
+const mockBuild = vi.fn<() => Promise<any>>().mockResolvedValue({
     files: [{ attachment: 'mock-attachment', name: 'cringe.png' }],
 });
-const mockAddDefaultFooter = jest.fn<any>().mockReturnValue({ build: mockBuild });
-const mockConstructEmbedWithImage = jest.fn<any>().mockReturnValue({
+const mockAddDefaultFooter = vi.fn<any>().mockReturnValue({ build: mockBuild });
+const mockConstructEmbedWithImage = vi.fn<any>().mockReturnValue({
     addDefaultFooter: mockAddDefaultFooter,
 });
-const mockBuildError = jest.fn<() => Promise<any>>().mockResolvedValue({
+const mockBuildError = vi.fn<() => Promise<any>>().mockResolvedValue({
     embeds: [],
     files: [],
     flags: 64,
@@ -17,14 +17,16 @@ const mockBuildError = jest.fn<() => Promise<any>>().mockResolvedValue({
 });
 
 // Mock embedBuilder before any imports that use it
-jest.unstable_mockModule('../../src/helpers/embedBuilder.js', () => ({
-    default: jest.fn().mockImplementation(() => ({
-        constructEmbedWithImage: mockConstructEmbedWithImage,
-    })),
+vi.doMock('../../src/helpers/embedBuilder.js', () => ({
+    default: vi.fn().mockImplementation(function () {
+        return {
+            constructEmbedWithImage: mockConstructEmbedWithImage,
+        };
+    }),
 }));
 
 // Mock errorBuilder before any imports that use it
-jest.unstable_mockModule('../../src/helpers/errorBuilder.js', () => ({
+vi.doMock('../../src/helpers/errorBuilder.js', () => ({
     buildError: mockBuildError,
 }));
 
@@ -52,14 +54,14 @@ describe('command structure', () => {
 
 describe('cringe command execution', () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
         mockBuild.mockResolvedValue({
             files: [{ attachment: 'mock-attachment', name: 'cringe.png' }],
         });
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
     });
 
     it('should return the correct file object', async () => {
@@ -67,7 +69,7 @@ describe('cringe command execution', () => {
         const mockClient = {
             version: '1.0.0',
             user: {
-                displayAvatarURL: jest.fn().mockReturnValue('http://example.com/avatar.png'),
+                displayAvatarURL: vi.fn().mockReturnValue('http://example.com/avatar.png'),
             },
         } as unknown as Client;
 
@@ -91,7 +93,7 @@ describe('cringe command execution', () => {
         const mockClient = {
             version: '1.0.0',
             user: {
-                displayAvatarURL: jest.fn().mockReturnValue('http://example.com/avatar.png'),
+                displayAvatarURL: vi.fn().mockReturnValue('http://example.com/avatar.png'),
             },
         } as unknown as Client;
 

@@ -1,3 +1,4 @@
+import { expect } from 'vitest';
 import { http, HttpResponse } from 'msw';
 const mockBody = { name: 'test', value: 123 };
 

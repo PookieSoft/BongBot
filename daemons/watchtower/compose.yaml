@@ -1,0 +1,14 @@
+# Maintained fork of the archived containrrr/watchtower (works with Docker 29+).
+# Only updates containers labelled com.centurylinklabs.watchtower.enable=true.
+services:
+    watchtower:
+        image: nickfedor/watchtower:latest
+        container_name: watchtower
+        restart: always
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock
+        environment:
+            WATCHTOWER_LABEL_ENABLE: 'true'
+            WATCHTOWER_CLEANUP: 'true'
+            WATCHTOWER_POLL_INTERVAL: '300'
+            TZ: Europe/London

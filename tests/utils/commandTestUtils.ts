@@ -1,23 +1,9 @@
 /**
  * @fileoverview Shared utilities for command testing to eliminate code duplication
  */
+import { vi, describe, it, expect } from 'vitest';
 import { Command } from './interfaces.js';
-import { jest } from '@jest/globals';
 import fs from 'fs';
-jest.mock('fs');
-
-const mockErrorBuilder = () => {
-    return jest.mock('../../src/helpers/errorBuilder', () => ({
-        buildError: jest.fn((interaction, error) => {
-            return {
-                embeds: [],
-                files: [],
-                flags: 64,
-                isError: true,
-            };
-        }),
-    }));
-};
 
 /**
  * Standard command structure tests that all commands should pass
@@ -62,7 +48,7 @@ const testMediaCommand = (command: Command, expectedAttachment: string) => {
 
         it('should handle errors gracefully', async () => {
             // Force an error condition
-            jest.spyOn(fs, 'readFileSync').mockImplementation(() => {
+            vi.spyOn(fs, 'readFileSync').mockImplementation(function () {
                 throw new Error('File not found');
             });
 
@@ -79,9 +65,6 @@ const testMediaCommand = (command: Command, expectedAttachment: string) => {
  * @param {string} moduleName - Optional module name if different from command name
  */
 const setupMediaCommandTest = async (commandName: string, filename: string, moduleName = commandName) => {
-    // Setup mocks
-    mockErrorBuilder();
-
     const command = await import(`../../src/commands/${moduleName}`).then((mod) => mod.default);
     describe(`${commandName} command`, () => {
         testCommandStructure(command, commandName);
@@ -102,22 +85,22 @@ interface MockInteractionOptions {
 const createMockInteraction = (options: MockInteractionOptions = {}) => {
     const defaults = {
         options: {
-            getString: jest.fn(),
-            getInteger: jest.fn(),
-            getUser: jest.fn(),
+            getString: vi.fn(),
+            getInteger: vi.fn(),
+            getUser: vi.fn(),
         },
         guild: {
             id: 'test_guild_id',
             members: {
                 cache: new Map(),
-                fetch: jest.fn(),
+                fetch: vi.fn(),
             },
         },
         user: {
             id: 'test_user_id',
             username: 'testuser',
         },
-        reply: jest.fn(),
+        reply: vi.fn(),
         commandName: options.commandName || 'test',
     };
 
@@ -132,7 +115,9 @@ const createMockInteraction = (options: MockInteractionOptions = {}) => {
 const createMockClient = (options = {}) => {
     const defaults = {
         user: {
-            displayAvatarURL: jest.fn(() => 'http://example.com/bot_avatar.jpg'),
+            displayAvatarURL: vi.fn(function () {
+                return 'http://example.com/bot_avatar.jpg';
+            }),
         },
         commands: new Map(),
     };
@@ -140,11 +125,4 @@ const createMockClient = (options = {}) => {
     return { ...defaults, ...options };
 };
 
-export {
-    mockErrorBuilder,
-    testCommandStructure,
-    testMediaCommand,
-    setupMediaCommandTest,
-    createMockInteraction,
-    createMockClient,
-};
+export { testCommandStructure, testMediaCommand, setupMediaCommandTest, createMockInteraction, createMockClient };

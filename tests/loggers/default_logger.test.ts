@@ -1,20 +1,25 @@
-import { jest, describe, it, expect, beforeEach, afterEach } from '@jest/globals';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
+import type { Mock, MockInstance } from 'vitest';
 
 const mockCurrentDateISO = '2024-01-15';
 const mockFormattedDateTime = '1/15/2024 10:30:00 AM';
 
-jest.unstable_mockModule('../../src/helpers/utilities.js', () => ({
+vi.doMock('../../src/helpers/utilities.js', () => ({
     default: {
-        getCurrentDateISO: jest.fn(() => mockCurrentDateISO),
-        formatLocalDateTime: jest.fn(() => mockFormattedDateTime),
+        getCurrentDateISO: vi.fn(function () {
+            return mockCurrentDateISO;
+        }),
+        formatLocalDateTime: vi.fn(function () {
+            return mockFormattedDateTime;
+        }),
     },
 }));
 
-const mockAccess = jest.fn<(...args: any[]) => Promise<void>>();
-const mockWriteFile = jest.fn<(...args: any[]) => Promise<void>>();
-const mockAppendFile = jest.fn<(...args: any[]) => Promise<void>>();
+const mockAccess = vi.fn<(...args: any[]) => Promise<void>>();
+const mockWriteFile = vi.fn<(...args: any[]) => Promise<void>>();
+const mockAppendFile = vi.fn<(...args: any[]) => Promise<void>>();
 
-jest.unstable_mockModule('fs/promises', () => ({
+vi.doMock('fs/promises', () => ({
     default: {
         access: mockAccess,
         writeFile: mockWriteFile,
@@ -28,16 +33,16 @@ jest.unstable_mockModule('fs/promises', () => ({
 describe('DefaultLogger', () => {
     let DefaultLogger: typeof import('../../src/loggers/default_logger.js').default;
     let mockDb: any;
-    let mockRun: jest.Mock;
-    let mockPrepare: jest.Mock;
+    let mockRun: Mock;
+    let mockPrepare: Mock;
     let originalSessionId: string | undefined;
-    let consoleInfoSpy: jest.SpiedFunction<typeof console.info>;
-    let consoleDebugSpy: jest.SpiedFunction<typeof console.debug>;
-    let consoleErrorSpy: jest.SpiedFunction<typeof console.error>;
-    let consoleLogSpy: jest.SpiedFunction<typeof console.log>;
+    let consoleInfoSpy: MockInstance<typeof console.info>;
+    let consoleDebugSpy: MockInstance<typeof console.debug>;
+    let consoleErrorSpy: MockInstance<typeof console.error>;
+    let consoleLogSpy: MockInstance<typeof console.log>;
 
     beforeEach(async () => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
         originalSessionId = process.env.SESSION_ID;
         process.env.SESSION_ID = 'test-session-id-123';
 
@@ -54,12 +59,12 @@ describe('DefaultLogger', () => {
         mockDb.close.mockReset();
         mockPrepare.mockReturnValue({ run: mockRun });
 
-        consoleInfoSpy = jest.spyOn(console, 'info').mockImplementation(() => {});
-        consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
-        consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-        consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+        consoleInfoSpy = vi.spyOn(console, 'info').mockImplementation(function () {});
+        consoleDebugSpy = vi.spyOn(console, 'debug').mockImplementation(function () {});
+        consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(function () {});
+        consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(function () {});
 
-        jest.resetModules();
+        vi.resetModules();
         const module = await import('../../src/loggers/default_logger.js');
         DefaultLogger = module.default;
     });
@@ -70,7 +75,7 @@ describe('DefaultLogger', () => {
         } else {
             delete process.env.SESSION_ID;
         }
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
     });
 
     describe('constructor', () => {
@@ -169,7 +174,7 @@ describe('DefaultLogger', () => {
 
     describe('legacy fallback logging', () => {
         it('should fallback to file logging when DB insert fails', async () => {
-            mockRun.mockImplementation(() => {
+            mockRun.mockImplementation(function () {
                 throw new Error('DB insert failed');
             });
             mockAccess.mockRejectedValue(new Error('File not found'));
@@ -193,7 +198,7 @@ describe('DefaultLogger', () => {
         });
 
         it('should append to existing log file when it exists', async () => {
-            mockRun.mockImplementation(() => {
+            mockRun.mockImplementation(function () {
                 throw new Error('DB insert failed');
             });
             mockAccess.mockResolvedValue(undefined);
@@ -212,7 +217,7 @@ describe('DefaultLogger', () => {
         });
 
         it('should handle legacy append failure gracefully', async () => {
-            mockRun.mockImplementation(() => {
+            mockRun.mockImplementation(function () {
                 throw new Error('DB insert failed');
             });
             mockAccess.mockResolvedValue(undefined);
@@ -227,7 +232,7 @@ describe('DefaultLogger', () => {
         });
 
         it('should include stack trace in legacy log when present', async () => {
-            mockRun.mockImplementation(() => {
+            mockRun.mockImplementation(function () {
                 throw new Error('DB insert failed');
             });
             mockAccess.mockResolvedValue(undefined);
@@ -245,7 +250,7 @@ describe('DefaultLogger', () => {
         });
 
         it('should handle logLegacy function throwing error', async () => {
-            mockRun.mockImplementation(() => {
+            mockRun.mockImplementation(function () {
                 throw new Error('DB insert failed');
             });
             // Make access throw to trigger a failure in logLegacy before we even get to writeFile

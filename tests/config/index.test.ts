@@ -1,4 +1,4 @@
-import { jest, describe, test, expect, beforeEach, afterEach } from '@jest/globals';
+import { vi, describe, test, expect, beforeEach, afterEach } from 'vitest';
 
 describe('config/index.js', () => {
     let originalEnv: NodeJS.ProcessEnv;
@@ -7,7 +7,7 @@ describe('config/index.js', () => {
         // Save original process.env
         originalEnv = process.env;
         // Clear module cache to ensure a fresh import of config/index.js for each test
-        jest.resetModules();
+        vi.resetModules();
         // Mock process.env for each test
         process.env = { ...originalEnv }; // Create a shallow copy
     });
@@ -15,7 +15,7 @@ describe('config/index.js', () => {
     afterEach(() => {
         // Restore original process.env
         process.env = originalEnv;
-        jest.resetModules();
+        vi.resetModules();
     });
 
     test('should load configuration values from process.env when set', async () => {
@@ -83,7 +83,7 @@ describe('config/index.js', () => {
         delete process.env.JEST_WORKER_ID;
 
         // Clear module cache to force re-import
-        jest.resetModules();
+        vi.resetModules();
 
         const { default: config } = await import('../../src/config/index.js');
 
@@ -102,12 +102,12 @@ describe('validateRequiredConfig', () => {
     beforeEach(() => {
         originalEnv = process.env;
         process.env = { ...originalEnv };
-        jest.resetModules();
+        vi.resetModules();
     });
 
     afterEach(() => {
         process.env = originalEnv;
-        jest.resetModules();
+        vi.resetModules();
     });
 
     test('should throw error when DISCORD_API_KEY is missing', async () => {

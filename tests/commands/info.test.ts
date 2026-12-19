@@ -1,18 +1,18 @@
-import { jest } from '@jest/globals';
+import { vi, describe, it, test, expect, beforeEach, afterEach } from 'vitest';
 import type { ChatInputCommandInteraction, CacheType } from 'discord.js';
 import { ExtendedClient } from '@pookiesoft/bongbot-core';
 
 // Mock functions
-const mockGenerateCard = jest.fn<() => Promise<any>>();
-const mockBuildError = jest.fn<() => Promise<string>>();
+const mockGenerateCard = vi.fn<() => Promise<any>>();
+const mockBuildError = vi.fn<() => Promise<string>>();
 
 // Mock infoCard before import
-jest.unstable_mockModule('@pookiesoft/bongbot-core', () => ({
+vi.doMock('@pookiesoft/bongbot-core', () => ({
     generateCard: mockGenerateCard,
 }));
 
 // Mock errorBuilder before import
-jest.unstable_mockModule('../../src/helpers/errorBuilder.js', () => ({
+vi.doMock('../../src/helpers/errorBuilder.js', () => ({
     buildError: mockBuildError,
 }));
 
@@ -40,11 +40,11 @@ describe('command structure', () => {
 
 describe('info command execution', () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
     });
 
     it('should return an embed on success', async () => {

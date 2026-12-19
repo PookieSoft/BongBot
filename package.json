@@ -7,38 +7,27 @@
     "scripts": {
         "build": "node esbuild.config.mjs --minify",
         "dev": "mkdir -p data logs && docker build --secret id=NODE_AUTH_TOKEN,env=NODE_AUTH_TOKEN -t bongbot . && docker run --rm --user \"$(id -u):$(id -g)\" --env-file .env --volume ./data:/app/data --volume ./logs:/app/logs bongbot",
-        "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --json --coverage --outputFile=report.json --passWithNoTests --silent"
+        "test": "vitest run --silent --passWithNoTests"
     },
     "dependencies": {
-        "@pookiesoft/bongbot-booru": "^1.0.0",
-        "@pookiesoft/bongbot-core": "^1.7.0",
-        "@pookiesoft/bongbot-ptero": "^2.0.1",
-        "@pookiesoft/bongbot-quote": "^2.1.61"
+        "@pookiesoft/bongbot-booru": "^1.0.5",
+        "@pookiesoft/bongbot-core": "^1.7.19",
+        "@pookiesoft/bongbot-ptero": "^2.0.7",
+        "@pookiesoft/bongbot-quote": "^3.0.0"
     },
     "devDependencies": {
         "@google/generative-ai": "^0.24.1",
         "@types/better-sqlite3": "^9.6.0",
-        "@types/jest": "^30.0.0",
         "@types/node-schedule": "^2.1.8",
-        "better-sqlite3": "^13.0.3",
-        "cross-env": "^10.1.0",
-        "discord.js": "^14.27.0",
+        "@vitest/coverage-v8": "^5.1.2",
+        "better-sqlite3": "^13.2.0",
+        "discord.js": "^14.28.1",
         "esbuild": "^0.28.2",
-        "jest": "^30.5.1",
-        "jest-junit": "^17.0.0",
         "msw": "^2.15.0",
-        "node-schedule": "^2.1.1",
-        "prettier": "^3.9.6",
+        "node-schedule": "^2.1.2",
+        "prettier": "^3.10.3",
         "source-map-support": "^0.5.21",
-        "ts-jest": "^29.4.12",
-        "ts-jest-resolver": "^2.0.1",
-        "ts-node": "^10.9.2",
-        "typescript": "^6.0.3"
-    },
-    "overrides": {
-        "@pookiesoft/bongbot-ptero": {
-            "better-sqlite3": "$better-sqlite3"
-        }
-    },
-    "_overrides_note": "TODO: Remove the bongbot-ptero override once a release of @pookiesoft/bongbot-ptero carries its better-sqlite3 peer range on ^13.0.0. The published 1.4.13 still declares ^12.9.0, which blocks v13 here."
+        "typescript": "^7.1.2",
+        "vitest": "^5.1.2"
+    }
 }

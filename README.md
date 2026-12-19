@@ -5,33 +5,36 @@
 ![License](https://img.shields.io/github/license/PookieSoft/BongBot?v=2)
 ![Node Version](https://img.shields.io/badge/node-%3E%3D24.0.0-brightgreen?logo=node.js)
 
-Welcome to BongBot! 🤖
-
-BongBot is a Discord Bot made for fun with various different commands. BongBot features slash commands for sharing quotes, finding images, and managing game servers, plus a chatbot with a spicy personality!
+BongBot is a Discord bot made for fun. It has slash commands for quotes, image search and game server management, plus a chatbot with a spicy personality. To run it, see [Run with Docker](#run-with-docker).
 
 ## Features
 
-- **Slash Commands**: Modern Discord slash command interface
-- **AI Chat Integration**: Powered by Google AI (Gemini) or OpenAI GPT models
-- **Media Commands**: Various fun video/audio clips and responses
-- **Quote Database**: Store and retrieve quotes with a dedicated API
-- **Image Search**: BongBot-Booru integration with Safebooru or Gelbooru
-- **Server Management**: Pterodactyl registration, status, and power controls
-- **User Information**: Get detailed user and server information
-- **Comprehensive Testing**: Full test coverage with Jest
+- **AI chat**: Google AI (Gemini) or OpenAI GPT models
+- **Media commands**: video and audio clips and responses
+- **Quotes**: stored in a local SQLite database
+- **Image search**: BongBot-Booru, using Safebooru or Gelbooru
+- **Server management**: Pterodactyl registration, status and power controls
 
-## Quick Start with Docker
+It also shows user and server information. All commands are slash commands.
+
+## Run with Docker
 
 ### Prerequisites
 
-- [Docker](https://www.docker.com/get-started) installed on your system
-- A Discord Bot Token (see [Discord Developer Portal](https://discord.com/developers/applications))
-- Credentials for the integrations you enable (see below).
-- To build from source: export `NODE_AUTH_TOKEN` in your shell with a GitHub Packages token that can read the PookieSoft packages. The pre-built images do not need this token.
+- [Docker](https://www.docker.com/get-started)
+- A Discord bot token from the [Discord Developer Portal](https://discord.com/developers/applications)
+- Credentials for the integrations you enable (see [Configure the environment](#configure-the-environment))
+- To build from source only: `NODE_AUTH_TOKEN` exported in your shell. It must be a GitHub Packages token that can read the PookieSoft packages. The pre-built images do not need it.
 
-Invite the bot with the `bot` and `applications.commands` scopes and enable Message Content Intent in the Discord developer portal. Grant View Channel, Send Messages, Read Message History, Embed Links, and Attach Files in the channels it uses. Live notifications also need Mention Everyone to notify everyone. Core registers global commands and replaces the application’s command list; run this composite bot under its own application rather than sharing a token with standalone BongBot services.
+### Set up the Discord application
 
-### Running the Bot
+1. Invite the bot with the `bot` and `applications.commands` scopes.
+2. Enable Message Content Intent in the Discord developer portal.
+3. In the channels it uses, grant View Channel, Send Messages, Read Message History, Embed Links and Attach Files. Live notifications also need Mention Everyone to notify everyone.
+
+**Give this bot its own application.** Core registers global commands and replaces the application's command list. Do not share a token with standalone BongBot services.
+
+### Start the bot
 
 1. **Clone the repository**:
 
@@ -40,8 +43,7 @@ Invite the bot with the `bot` and `applications.commands` scopes and enable Mess
     cd BongBot
     ```
 
-2. **Configure environment variables**:
-   Copy the example environment file and update it with your credentials:
+2. **Configure environment variables**. Copy the example file, then add your credentials:
 
     ```bash
     cp .env.example .env
@@ -78,13 +80,34 @@ Invite the bot with the `bot` and `applications.commands` scopes and enable Mess
     docker run --rm --user "$(id -u):$(id -g)" --env-file .env --volume ./data:/app/data --volume ./logs:/app/logs mirasi/bongbot:latest
     ```
 
-    The image uses Distroless’s dedicated `nonroot` user (UID/GID `65532:65532`), with writable `data/` and `logs/` directories. Application code remains owned by root. For ordinary Linux Docker deployments, the run commands select your current host UID/GID so bind mounts use their owner’s permissions. Run these commands as the non-root owner of those directories. Create `data/` and `logs/` as that user before running any image; existing database files must also be writable by that user. On NAS/NFS mounts, container root can be denied writes by the server, so use the directory owner’s UID/GID.
+### File ownership and data
 
-    Keep `data/` and `logs/` mounted across container replacements. Ptero stores registered servers and encrypted API keys in `data/`; Core writes logs under `logs/`. Retain the same `ENCRYPTION_KEY` with the Ptero database so existing API keys remain readable. `NODE_AUTH_TOKEN` is a build/install secret, not a bot runtime setting.
+The image runs as Distroless's `nonroot` user (UID/GID `65532:65532`). Application code stays owned by root.
 
-## Environment Configuration
+- The run commands above use your host UID/GID, so bind mounts keep their owner's permissions.
+- Run them as the non-root owner of `data/` and `logs/`. Create both directories as that user first.
+- Existing database files must be writable by that user.
+- On NAS/NFS mounts, the server can deny writes from container root. Use the directory owner's UID/GID.
 
-Defaults below describe unset variables; `.env.example` explicitly selects Safebooru and the Europe/London timezone.
+**Keep `data/` and `logs/` mounted across container replacements.** Ptero stores registered servers and encrypted API keys in `data/`. Core writes logs under `logs/`. Keep the same `ENCRYPTION_KEY` with the Ptero database, or existing API keys cannot be read.
+
+`NODE_AUTH_TOKEN` is a build and install secret, not a runtime setting.
+
+## Deploy to production
+
+Production runs from `daemons/prod/compose.yaml`. Each merge to `main` publishes `mirasi/bongbot:latest`. [Watchtower](https://github.com/nicholas-fedor/watchtower) (`daemons/watchtower/compose.yaml`) pulls it and restarts the bot. CI does not connect to the host.
+
+1. Copy both compose files to the host. Put `prod.env`, `data/` and `logs/` next to the BongBot one.
+2. Give `data/` and `logs/` to the image's user: `sudo chown -R 65532:65532 data logs`.
+3. Run `docker compose up -d` in the Watchtower folder, then in the BongBot folder.
+
+Watchtower only updates containers labelled `com.centurylinklabs.watchtower.enable=true`. It keeps the container's existing environment, so after editing `prod.env`, run `docker compose up -d` in the BongBot folder.
+
+**Back up `prod.env` with `data/`.** The Pterodactyl database cannot be read without its `ENCRYPTION_KEY`.
+
+## Configure the environment
+
+The defaults below apply when a variable is unset. `.env.example` explicitly selects Safebooru and the Europe/London timezone.
 
 ### Bot and logging
 
@@ -97,7 +120,11 @@ Defaults below describe unset variables; `.env.example` explicitly selects Safeb
 | `ENV`                | Optional    | `prod` displays the release tag on the info card; other values display `dev build`.                 |
 | `TZ`                 | Optional    | Process/container timezone; the example uses `Europe/London`. Affects live notification scheduling. |
 
-Core generates `SESSION_ID` at startup. `JEST_WORKER_ID` is supplied by the test runner. Neither belongs in `.env`. BongBot gets its bot user ID from the connected client, so `DISCORD_BOT_USER_ID` from the standalone Quote README is not needed here.
+Do not put these in `.env`:
+
+- `SESSION_ID`: Core generates it at startup.
+- `JEST_WORKER_ID`: the test runner supplies it.
+- `DISCORD_BOT_USER_ID`: not used. BongBot gets its bot user ID from the connected client.
 
 ### AI chat
 
@@ -111,15 +138,32 @@ Core generates `SESSION_ID` at startup. `JEST_WORKER_ID` is supplied by the test
 | `GOOGLEAI_MODEL`       | Optional              | `gemini-2.5-flash-lite`.                      |
 | `GOOGLEAI_IMAGE_MODEL` | Optional              | `gemini-2.5-flash-image-preview`.             |
 
-OpenAI takes precedence if both providers are enabled. With neither enabled, `/chat` returns a fallback media response. Model names above are code defaults; change them for your provider/account as needed.
+- OpenAI takes precedence if both providers are enabled.
+- With neither enabled, `/chat` returns a fallback media response.
+- The model names are code defaults. Change them to suit your provider and account.
 
-### QuoteDB
+### Quotes
 
-| Variable          | Requirement        | Default / purpose                                                            |
-| ----------------- | ------------------ | ---------------------------------------------------------------------------- |
-| `QUOTEDB_URL`     | Optional           | `https://quotes.elmu.dev/api/v1/quotes`; base URL for your QuoteDB instance. |
-| `QUOTEDB_API_KEY` | For quote commands | QuoteDB API key.                                                             |
-| `QUOTEDB_USER_ID` | For quote commands | User ID in the QuoteDB instance.                                             |
+| Variable              | Requirement | Default / purpose                                   |
+| --------------------- | ----------- | --------------------------------------------------- |
+| `QUOTE_DATABASE_PATH` | Optional    | `./data/quotes.db`; SQLite file that stores quotes. |
+
+`@pookiesoft/bongbot-quote` stores quotes in SQLite and creates the file on first use. **Keep `data/` on a persistent volume, or quotes are lost when the container is replaced.** `daemons/prod/compose.yaml` mounts `./data` at `/app/data`.
+
+### Image search
+
+| Variable           | Default     | Purpose                                                                            |
+| ------------------ | ----------- | ---------------------------------------------------------------------------------- |
+| `IMAGE_PROVIDER`   | `safebooru` | Select `safebooru` or `gelbooru`. If unset, `GELBOORU_SFW=false` selects Gelbooru. |
+| `GELBOORU_SFW`     | `true`      | Restrict Gelbooru to general-rated posts; `false` permits all ratings.             |
+| `GELBOORU_API_KEY` | unset       | Required when using Gelbooru.                                                      |
+| `GELBOORU_USER_ID` | unset       | Positive integer user ID required when using Gelbooru.                             |
+| `ALLOW_AI_IMAGES`  | `false`     | Exclude the `ai-generated` tag unless enabled.                                     |
+
+- Image search uses `@pookiesoft/bongbot-booru`. Safebooru needs no credentials.
+- Rating filtering depends on the board's tags.
+- Invalid provider settings fail when commands initialise.
+- Google AI chat configuration is separate.
 
 ### Pterodactyl
 
@@ -129,7 +173,10 @@ OpenAI takes precedence if both providers are enabled. With neither enabled, `/c
 | `ENCRYPTION_KEY`            | For storing/reading Ptero API keys | 32 random bytes encoded as 64 hexadecimal characters, used for AES-256-GCM.                                        |
 | `PTERODACTYL_ALLOWED_HOSTS` | Optional                           | Comma-separated exact panel hostnames, without schemes or paths. Empty leaves the hostname allowlist unrestricted. |
 
-Generate an encryption key once with `openssl rand -hex 32` and place it in `.env`. Supply each panel's HTTPS URL and API key through `/pterodactyl register`; there is no global Pterodactyl API key setting. Panel URLs must resolve to public IP addresses even when their hostnames are allowlisted. Server registrations are scoped to the Discord user who creates them.
+1. Generate an encryption key once with `openssl rand -hex 32` and put it in `.env`.
+2. Supply each panel's HTTPS URL and API key through `/pterodactyl register`. There is no global Pterodactyl API key setting.
+
+Panel URLs must resolve to public IP addresses, even when their hostnames are allowlisted. Server registrations belong to the Discord user who creates them.
 
 ### Live notifications
 
@@ -145,25 +192,7 @@ Generate an encryption key once with `openssl rand -hex 32` and place it in `.en
 | `INSTA_STREAM`            | Optional                       | Leave empty to omit the Instagram link; any nonempty string enables it, including `false`. |
 | `INSTA_USERNAME`          | When Instagram link is enabled | Instagram username.                                                                        |
 
-The notifier polls TikTok every minute during the configured hour range and sends at most one live notification per local calendar day. Twitch and Instagram settings add links; they do not monitor those services independently.
-
-## Image search migration
-
-BongBot now uses `@pookiesoft/bongbot-booru`. The Google Custom Search implementation and its `GOOGLE_API_KEY` / `GOOGLE_CX` settings have been removed.
-
-Both former Google commands remain available: `/fox` finds Shirakami Fubuki and `/clown` finds Omaru Polka. No removed command is missing from Booru. `/fubuki` and `/polka` were source filenames, not registered command names.
-
-`/booru search` accepts `tag_1` through `tag_5` with tag autocomplete; the first tag is required. Replies attach an image and link to its board post. Grant the bot Attach Files and Embed Links permissions.
-
-| Variable           | Default     | Purpose                                                                            |
-| ------------------ | ----------- | ---------------------------------------------------------------------------------- |
-| `IMAGE_PROVIDER`   | `safebooru` | Select `safebooru` or `gelbooru`. If unset, `GELBOORU_SFW=false` selects Gelbooru. |
-| `GELBOORU_SFW`     | `true`      | Restrict Gelbooru to general-rated posts; `false` permits all ratings.             |
-| `GELBOORU_API_KEY` | unset       | Required when using Gelbooru.                                                      |
-| `GELBOORU_USER_ID` | unset       | Positive integer user ID required when using Gelbooru.                             |
-| `ALLOW_AI_IMAGES`  | `false`     | Exclude the `ai-generated` tag unless enabled.                                     |
-
-Safebooru requires no credentials. Rating filtering depends on the board's tags. Invalid provider settings fail during command initialization. Google AI chat configuration remains separate.
+The notifier polls TikTok every minute during the configured hours. It sends at most one live notification per local calendar day. The Twitch and Instagram settings only add links; BongBot does not monitor those services.
 
 ## Available Commands
 
@@ -177,8 +206,8 @@ Safebooru requires no credentials. Rating filtering depends on the board's tags.
 | `/fox`, `/clown`                                                          | Find random Shirakami Fubuki or Omaru Polka images.           |
 | `/booru search tag_1:<tag> [tag_2 … tag_5]`                               | Search the selected image board with tag autocomplete.        |
 | `/quote create quote:<text> author:<name>`                                | Create a quote.                                               |
-| `/quote recent [amount]`                                                  | Get recent quotes; amount is 1–10, default 1.                 |
-| `/quote random [amount]`                                                  | Get random quotes; amount is 1–10, default 1.                 |
+| `/quote recent [amount] [current_server_only]`                            | Get recent quotes; amount is 1–10, default 1.                 |
+| `/quote random [amount] [current_server_only]`                            | Get random quotes; amount is 1–10, default 1.                 |
 | `/pterodactyl register server_name:<name> server_url:<url> api_key:<key>` | Register a panel.                                             |
 | `/pterodactyl list`                                                       | List your registered panels.                                  |
 | `/pterodactyl manage [server_name]`                                       | Show server status and start/stop/restart controls.           |
@@ -187,13 +216,20 @@ Safebooru requires no credentials. Rating filtering depends on the board's tags.
 
 Media commands: `/arab`, `/callirap`, `/cherry`, `/classic`, `/club_kid`, `/creeper`, `/cringe`, `/dance`, `/die`, `/funk`, `/hentai`, `/hoe`, `/mirasi`, `/no`, `/roll`, `/sea`, `/vape`, `/yes`, `/you`.
 
-The old `/create_quote`, `/get_quotes`, and `/get_random_quotes` commands are now `/quote` subcommands. `/userinfo` and `/seachicken` are source filenames; their registered commands are `/usercard` and `/sea`.
+- `/booru search` takes `tag_1` to `tag_5`, with tag autocomplete. The first tag is required.
+- Booru replies attach an image and link to its board post. The bot needs Attach Files and Embed Links.
+- Some source filenames differ from command names: `/userinfo` registers `/usercard` and `/seachicken` registers `/sea`. `/fubuki` and `/polka` were source filenames, never commands.
 
-The quote-by-reply shortcut is currently broken: a mention without additional text still looks up the unregistered `create_quote` command in `src/index.ts`. Use `/quote create` instead. Mentioning the bot with additional text invokes chat, even when replying to another message.
+**Quote a message by replying to it.** Reply to the message and mention the bot with no other text, and the bot saves it as a quote. A mention with extra text invokes chat, even in a reply to another message.
+
+## Upgrade from older versions
+
+- **Quotes:** `/create_quote`, `/get_quotes` and `/get_random_quotes` are now `/quote` subcommands. Remove `QUOTEDB_URL`, `QUOTEDB_API_KEY` and `QUOTEDB_USER_ID` from your `.env`. Quotes stored in QuoteDB are not copied across; the SQLite database starts empty.
+- **Image search:** Google Custom Search has been removed. Remove `GOOGLE_API_KEY` and `GOOGLE_CX` from your `.env`. `/fox` and `/clown` still work, now through Booru, and no command was lost.
 
 ## Local development
 
-Use Node.js 24 or later and export `NODE_AUTH_TOKEN` with access to the PookieSoft GitHub Packages registry configured in `.npmrc`:
+Use Node.js 24 or later. Export `NODE_AUTH_TOKEN` with access to the PookieSoft GitHub Packages registry configured in `.npmrc`:
 
 ```bash
 npm ci
@@ -201,21 +237,11 @@ npm run build
 npm test
 ```
 
-The Docker build also copies static media into the runtime image; `npm run build` alone bundles code and SQLite dependencies. Use the Docker commands above to run the complete bot with media. `npm run dev` creates the host directories, builds with the package token secret, and runs with your host UID/GID.
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature-name`
-3. Make your changes and add tests
-4. Run tests: `npm test`
-5. Commit your changes: `git commit -am 'Add feature'`
-6. Push to the branch: `git push origin feature-name`
-7. Submit a pull request
+- `npm run build` bundles the code and SQLite dependencies only.
+- The Docker build also copies static media into the image. To run the complete bot with media, use the [Docker commands above](#start-the-bot).
+- `npm run dev` creates the host directories, builds with the package token secret and runs with your host UID/GID.
 
 ## Testing
-
-The bot includes comprehensive test coverage using Jest:
 
 ```bash
 # Run all tests
@@ -227,6 +253,16 @@ npm test -- --coverage
 # Run specific test file
 npm test -- tests/commands/ping.test.ts
 ```
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature-name`
+3. Make your changes and add tests
+4. Run tests: `npm test`
+5. Commit your changes: `git commit -am 'Add feature'`
+6. Push to the branch: `git push origin feature-name`
+7. Submit a pull request
 
 ## License
 

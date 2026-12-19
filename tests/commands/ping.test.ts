@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import pingCommand from '../../src/commands/ping.js';
 import { SlashCommandBuilder } from 'discord.js';
 
