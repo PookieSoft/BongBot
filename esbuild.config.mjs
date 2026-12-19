@@ -28,7 +28,8 @@ const buildOptions = {
     target: 'esnext',
     format: 'esm',
     outdir: 'dist',
-    external: ['node:*'],
+    // bun:sqlite is only loaded by @pookiesoft/bongbot-quote under Bun; BongBot runs on Node (node:sqlite)
+    external: ['node:*', 'bun:sqlite'],
     banner: {
         js: 'import { createRequire } from "module"; import { fileURLToPath } from "url"; import { dirname } from "path"; const require = createRequire(import.meta.url); const __filename = fileURLToPath(import.meta.url); const __dirname = dirname(__filename);',
     },

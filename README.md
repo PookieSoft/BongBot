@@ -14,7 +14,7 @@ BongBot is a Discord Bot made for fun with various different commands. BongBot f
 - **Slash Commands**: Modern Discord slash command interface
 - **AI Chat Integration**: Powered by Google AI (Gemini) or OpenAI GPT models
 - **Media Commands**: Various fun video/audio clips and responses
-- **Quote Database**: Store and retrieve quotes with a dedicated API
+- **Quote Database**: Store and retrieve quotes, kept in a local SQLite database
 - **Image Search**: BongBot-Booru integration with Safebooru or Gelbooru
 - **Server Management**: Pterodactyl registration, status, and power controls
 - **User Information**: Get detailed user and server information
@@ -113,13 +113,15 @@ Core generates `SESSION_ID` at startup. `JEST_WORKER_ID` is supplied by the test
 
 OpenAI takes precedence if both providers are enabled. With neither enabled, `/chat` returns a fallback media response. Model names above are code defaults; change them for your provider/account as needed.
 
-### QuoteDB
+### Quotes
 
-| Variable          | Requirement        | Default / purpose                                                            |
-| ----------------- | ------------------ | ---------------------------------------------------------------------------- |
-| `QUOTEDB_URL`     | Optional           | `https://quotes.elmu.dev/api/v1/quotes`; base URL for your QuoteDB instance. |
-| `QUOTEDB_API_KEY` | For quote commands | QuoteDB API key.                                                             |
-| `QUOTEDB_USER_ID` | For quote commands | User ID in the QuoteDB instance.                                             |
+| Variable              | Requirement | Default / purpose                                   |
+| --------------------- | ----------- | --------------------------------------------------- |
+| `QUOTE_DATABASE_PATH` | Optional    | `./data/quotes.db`; SQLite file that stores quotes. |
+
+Quotes are stored in SQLite by `@pookiesoft/bongbot-quote`. The file is created on first use. Keep `data/` on a persistent volume (the systemd units mount `/etc/bongbot/data` at `/app/data`), or quotes are lost when the container is replaced.
+
+Upgrading from the QuoteDB API: remove `QUOTEDB_URL`, `QUOTEDB_API_KEY` and `QUOTEDB_USER_ID` from your `.env`. Quotes stored in QuoteDB are not copied across; the SQLite database starts empty.
 
 ### Pterodactyl
 
@@ -177,8 +179,8 @@ Safebooru requires no credentials. Rating filtering depends on the board's tags.
 | `/fox`, `/clown`                                                          | Find random Shirakami Fubuki or Omaru Polka images.           |
 | `/booru search tag_1:<tag> [tag_2 … tag_5]`                               | Search the selected image board with tag autocomplete.        |
 | `/quote create quote:<text> author:<name>`                                | Create a quote.                                               |
-| `/quote recent [amount]`                                                  | Get recent quotes; amount is 1–10, default 1.                 |
-| `/quote random [amount]`                                                  | Get random quotes; amount is 1–10, default 1.                 |
+| `/quote recent [amount] [current_server_only]`                            | Get recent quotes; amount is 1–10, default 1.                 |
+| `/quote random [amount] [current_server_only]`                            | Get random quotes; amount is 1–10, default 1.                 |
 | `/pterodactyl register server_name:<name> server_url:<url> api_key:<key>` | Register a panel.                                             |
 | `/pterodactyl list`                                                       | List your registered panels.                                  |
 | `/pterodactyl manage [server_name]`                                       | Show server status and start/stop/restart controls.           |
