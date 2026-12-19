@@ -1,6 +1,8 @@
 name: Create Release and Deploy BongBot
 
-# Thin caller for PookieSoft/workflows release.
+# Thin caller for PookieSoft/workflows release. Publishes mirasi/bongbot:latest;
+# the production host pulls it with Watchtower (see daemons/), so there is no
+# SSH deploy step.
 
 on:
     push:
@@ -21,6 +23,4 @@ jobs:
             publish-package: false
             codecov-slug: PookieSoft/BongBot
             environment: Prod
-            ssh-deploy: true
-            service-name: bongbot
         secrets: inherit

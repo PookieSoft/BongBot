@@ -82,6 +82,16 @@ Invite the bot with the `bot` and `applications.commands` scopes and enable Mess
 
     Keep `data/` and `logs/` mounted across container replacements. Ptero stores registered servers and encrypted API keys in `data/`; Core writes logs under `logs/`. Retain the same `ENCRYPTION_KEY` with the Ptero database so existing API keys remain readable. `NODE_AUTH_TOKEN` is a build/install secret, not a bot runtime setting.
 
+## Production deployment
+
+Production runs from `daemons/prod/compose.yaml`. Each merge to `main` publishes `mirasi/bongbot:latest`, and [Watchtower](https://github.com/nicholas-fedor/watchtower) (`daemons/watchtower/compose.yaml`) pulls it and restarts the bot. CI does not connect to the host.
+
+1. Copy both compose files to the host. Put `prod.env`, `data/` and `logs/` next to the BongBot one.
+2. Give `data/` and `logs/` to the image's user: `sudo chown -R 65532:65532 data logs`.
+3. Run `docker compose up -d` in the Watchtower folder, then in the BongBot folder.
+
+Watchtower only updates containers labelled `com.centurylinklabs.watchtower.enable=true`. Back up `prod.env` with `data/`: the Pterodactyl database cannot be read without its `ENCRYPTION_KEY`.
+
 ## Environment Configuration
 
 Defaults below describe unset variables; `.env.example` explicitly selects Safebooru and the Europe/London timezone.
@@ -119,7 +129,7 @@ OpenAI takes precedence if both providers are enabled. With neither enabled, `/c
 | --------------------- | ----------- | --------------------------------------------------- |
 | `QUOTE_DATABASE_PATH` | Optional    | `./data/quotes.db`; SQLite file that stores quotes. |
 
-Quotes are stored in SQLite by `@pookiesoft/bongbot-quote`. The file is created on first use. Keep `data/` on a persistent volume (the systemd units mount `/etc/bongbot/data` at `/app/data`), or quotes are lost when the container is replaced.
+Quotes are stored in SQLite by `@pookiesoft/bongbot-quote`. The file is created on first use. Keep `data/` on a persistent volume (`daemons/prod/compose.yaml` mounts `./data` at `/app/data`), or quotes are lost when the container is replaced.
 
 Upgrading from the QuoteDB API: remove `QUOTEDB_URL`, `QUOTEDB_API_KEY` and `QUOTEDB_USER_ID` from your `.env`. Quotes stored in QuoteDB are not copied across; the SQLite database starts empty.
 

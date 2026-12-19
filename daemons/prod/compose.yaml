@@ -1,0 +1,19 @@
+# BongBot production. Copy to the host next to prod.env, data/ and logs/.
+# Watchtower (../watchtower) updates this container when mirasi/bongbot:latest changes.
+services:
+    bongbot:
+        image: mirasi/bongbot:latest
+        container_name: bongbot
+        restart: always
+        env_file: ./prod.env
+        volumes:
+            # Must be owned by 65532:65532 (the image's non-root user)
+            - ./data:/app/data
+            - ./logs:/app/logs
+        logging:
+            driver: json-file
+            options:
+                max-size: 50m
+                max-file: '3'
+        labels:
+            - com.centurylinklabs.watchtower.enable=true

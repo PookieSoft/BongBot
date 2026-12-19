@@ -33,7 +33,9 @@ The rules in this file are specific to this project and take precedence over the
 - `tests/` - Test files, mirroring the `src/` layout
     - `utils/` - Shared test helpers for command structure and scenarios
     - `mocks/` - MSW server and default HTTP handlers
-- `daemons/` - systemd units for production and per-branch dev deployments
+- `daemons/` - Deployment files
+    - `prod/compose.yaml`, `watchtower/compose.yaml` - Production, updated by Watchtower when `mirasi/bongbot:latest` changes
+    - `bongbot-develop@.service` - systemd unit for per-branch dev deployments (started over SSH by PR CI)
 - `data/`, `logs/` - Runtime data and logs (in `.gitignore`, never commit)
 
 ## Shared Code (bongbot-core)
