@@ -81,7 +81,7 @@
   },
   {
     "id": "CVE-2026-146838",
-    "severity": "MEDIUM",
+    "severity": "HIGH",
     "pkg": "libc6"
   },
   {
