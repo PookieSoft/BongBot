@@ -26,6 +26,14 @@ bot.on('interactionCreate', async (interaction) => {
     }
 });
 
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, stop);
+
+async function stop() {
+    await bot.destroy().catch((error: Error) => bot.logger.error(error));
+    bot.commands.get('chat')!.close();
+    process.exit(0);
+}
+
 /** respond to messages */
 bot.on('messageCreate', async (message: Message) => {
     if (message!.author!.bot || !message!.mentions?.users!.has(bot.user!.id)) return;

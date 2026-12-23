@@ -22,23 +22,16 @@ describe('config/index.js', () => {
         process.env.DISCORD_API_KEY = 'mock_discord_key';
         process.env.OPENAI_ACTIVE = 'true';
         process.env.OPENAI_API_KEY = 'mock_openai_key';
-        process.env.OPENAI_MODEL = 'mock_openai_model';
         process.env.GOOGLEAI_ACTIVE = 'true';
         process.env.GOOGLEAI_API_KEY = 'mock_googleai_key';
-        process.env.GOOGLEAI_MODEL = 'mock_googleai_model';
-        process.env.GOOGLEAI_IMAGE_MODEL = 'mock_googleai_image_model';
 
         const { default: config } = await import('../../src/config/index.js');
 
         expect(config.discord.apikey).toBe('mock_discord_key');
-        expect(config.apis.openai.url).toBe('https://api.openai.com');
         expect(config.apis.openai.active).toBe(true);
         expect(config.apis.openai.apikey).toBe('mock_openai_key');
-        expect(config.apis.openai.model).toBe('mock_openai_model');
         expect(config.apis.googleai.active).toBe(true);
         expect(config.apis.googleai.apikey).toBe('mock_googleai_key');
-        expect(config.apis.googleai.model).toBe('mock_googleai_model');
-        expect(config.apis.googleai.image_model).toBe('mock_googleai_image_model');
     });
 
     test('should use default values when environment variables are not set', async () => {
@@ -46,23 +39,16 @@ describe('config/index.js', () => {
         delete process.env.DISCORD_API_KEY;
         delete process.env.OPENAI_ACTIVE;
         delete process.env.OPENAI_API_KEY;
-        delete process.env.OPENAI_MODEL;
         delete process.env.GOOGLEAI_ACTIVE;
         delete process.env.GOOGLEAI_API_KEY;
-        delete process.env.GOOGLEAI_MODEL;
-        delete process.env.GOOGLEAI_IMAGE_MODEL;
 
         const { default: config } = await import('../../src/config/index.js');
 
         expect(config.discord.apikey).toBe(null);
-        expect(config.apis.openai.url).toBe('https://api.openai.com');
         expect(config.apis.openai.active).toBe(false);
         expect(config.apis.openai.apikey).toBe(null);
-        expect(config.apis.openai.model).toBe('gpt-4o');
         expect(config.apis.googleai.active).toBe(false);
         expect(config.apis.googleai.apikey).toBe(null);
-        expect(config.apis.googleai.model).toBe('gemini-2.5-flash-lite');
-        expect(config.apis.googleai.image_model).toBe('gemini-2.5-flash-image-preview');
     });
 
     test('should correctly convert active flags to boolean', async () => {

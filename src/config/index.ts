@@ -4,16 +4,12 @@ const config = {
     },
     apis: {
         openai: {
-            url: 'https://api.openai.com',
             active: process.env.OPENAI_ACTIVE === 'true', // Convert string 'true' to boolean
             apikey: process.env.OPENAI_API_KEY || null,
-            model: process.env.OPENAI_MODEL || 'gpt-4o',
         },
         googleai: {
             active: process.env.GOOGLEAI_ACTIVE === 'true',
             apikey: process.env.GOOGLEAI_API_KEY || null,
-            model: process.env.GOOGLEAI_MODEL || 'gemini-2.5-flash-lite',
-            image_model: process.env.GOOGLEAI_IMAGE_MODEL || 'gemini-2.5-flash-image-preview',
         },
     },
     media: {

@@ -6,7 +6,8 @@ export default defineConfig({
         include: ['tests/**/*.test.ts'],
         setupFiles: ['./tests/setup.ts'],
         // src/config switches media.file_root to ./src/ when JEST_WORKER_ID is set; Vitest does not set it
-        env: { JEST_WORKER_ID: '1' },
+        // AI_DATABASE_PATH keeps chat history out of ./data
+        env: { JEST_WORKER_ID: '1', AI_DATABASE_PATH: ':memory:' },
         // keep Jest's behaviour: call history persists until a test clears it explicitly
         clearMocks: false,
         // shared CI reads test-results/junit.xml (Codecov test results)

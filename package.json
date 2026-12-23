@@ -10,13 +10,13 @@
         "test": "vitest run --silent --passWithNoTests"
     },
     "dependencies": {
+        "@pookiesoft/bongbot-ai": "^1.0.0",
         "@pookiesoft/bongbot-booru": "^1.0.5",
-        "@pookiesoft/bongbot-core": "^1.7.19",
+        "@pookiesoft/bongbot-core": "^1.11.0",
         "@pookiesoft/bongbot-ptero": "^2.0.7",
         "@pookiesoft/bongbot-quote": "^3.0.0"
     },
     "devDependencies": {
-        "@google/generative-ai": "^0.24.1",
         "@types/node-schedule": "^2.1.8",
         "@vitest/coverage-v8": "^5.1.2",
         "better-sqlite3": "^13.2.0",
