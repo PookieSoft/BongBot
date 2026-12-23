@@ -230,7 +230,7 @@ Media commands: `/arab`, `/callirap`, `/cherry`, `/classic`, `/club_kid`, `/cree
 
 ## Upgrade from older versions
 
-- **AI chat:** pictures are no longer drawn by Gemini by default. Set `AI_IMAGE_SEARCH` to search for them, or `AI_IMAGE_PROVIDER=gemini` to keep drawing them. `/chat` no longer works in direct messages.
+- **AI chat:** pictures are no longer drawn by Gemini by default. Set `AI_IMAGE_SEARCH` to search for them, or `AI_IMAGE_PROVIDER=gemini` to keep drawing them. `/chat` no longer works in direct messages. Gemini models whose names end in `-preview` no longer work, so set `GOOGLEAI_MODEL` to a released one or remove it.
 - **Quotes:** `/create_quote`, `/get_quotes` and `/get_random_quotes` are now `/quote` subcommands. Remove `QUOTEDB_URL`, `QUOTEDB_API_KEY` and `QUOTEDB_USER_ID` from your `.env`. Quotes stored in QuoteDB are not copied across; the SQLite database starts empty.
 - **Image search:** Google Custom Search has been removed. Remove `GOOGLE_API_KEY` and `GOOGLE_CX` from your `.env`. `/fox` and `/clown` still work, now through Booru, and no command was lost.
 
