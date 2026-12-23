@@ -12,7 +12,7 @@
     "dependencies": {
         "@pookiesoft/bongbot-ai": "^1.0.0",
         "@pookiesoft/bongbot-booru": "^1.0.5",
-        "@pookiesoft/bongbot-core": "^1.10.1",
+        "@pookiesoft/bongbot-core": "^1.11.0",
         "@pookiesoft/bongbot-ptero": "^2.0.7",
         "@pookiesoft/bongbot-quote": "^3.0.0"
     },

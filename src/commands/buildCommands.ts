@@ -25,7 +25,7 @@ import you from './you.js';
 import { chatbot } from '@pookiesoft/bongbot-ai';
 import { pterodactyl } from '@pookiesoft/bongbot-ptero';
 import { quotedb } from '@pookiesoft/bongbot-quote';
-import { Caller, commandBuilder } from '@pookiesoft/bongbot-core';
+import { Caller, commandBuilder, LOGS_COMMAND } from '@pookiesoft/bongbot-core';
 import {
     buildCommands as buildBooruCommands,
     createProvider,
@@ -61,6 +61,7 @@ const commandsArray = [
     you,
     pterodactyl,
     quotedb,
+    LOGS_COMMAND,
 ];
 
 export default function buildCommands(client: ExtendedClient) {

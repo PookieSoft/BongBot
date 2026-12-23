@@ -4,8 +4,8 @@ import { Collection, InteractionContextType } from 'discord.js';
 import type { ExtendedClient } from '@pookiesoft/bongbot-core';
 
 // Core imports SQLite, whose module initialization needs the real filesystem API.
-const { Caller } = await import('@pookiesoft/bongbot-core');
-const commandCount = 29;
+const { Caller, LOGS_COMMAND } = await import('@pookiesoft/bongbot-core');
+const commandCount = 30;
 // Mock all command modules
 vi.doMock('../../src/commands/arab.js', () => ({
     default: { data: { name: 'arab', toJSON: () => ({ name: 'arab' }) } },
@@ -166,6 +166,13 @@ test('registers the chat command from BongBot-AI, for servers only', () => {
     const chat = buildCommands(client).find((command) => command.name === 'chat');
     expect(chat.contexts).toEqual([InteractionContextType.Guild]);
     expect(client.commands.get('chat')).toBeInstanceOf(ChatCommand);
+});
+
+test('registers the logs command from BongBot-Core, hidden from members by default', () => {
+    const client = { commands: new Collection() } as unknown as ExtendedClient;
+    const logs = buildCommands(client).find((command) => command.name === 'logs');
+    expect(logs?.default_member_permissions).toBe('0');
+    expect(client.commands.get('logs')).toBe(LOGS_COMMAND);
 });
 
 test('registers the real Booru search schema with autocomplete', () => {

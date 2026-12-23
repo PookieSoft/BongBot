@@ -14,6 +14,7 @@ BongBot is a Discord bot made for fun. It has slash commands for quotes, image s
 - **Quotes**: stored in a local SQLite database
 - **Image search**: BongBot-Booru, using Safebooru or Gelbooru
 - **Server management**: Pterodactyl registration, status and power controls
+- **Logs**: `/logs` shows the bot's recent logs, only to the owner of the Discord application or its team
 
 It also shows user and server information. All commands are slash commands.
 
@@ -115,7 +116,7 @@ The defaults below apply when a variable is unset. `.env.example` explicitly sel
 | -------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
 | `DISCORD_API_KEY`    | Required    | Discord bot token.                                                                                  |
 | `DISCORD_CHANNEL_ID` | Optional    | Deployment card channel. If omitted, Core logs an error and skips the card.                         |
-| `DEFAULT_LOGGER`     | Optional    | `default` uses SQLite; `file` selects file logging.                                                 |
+| `DEFAULT_LOGGER`     | Optional    | `default` uses SQLite; `file` selects file logging, which `/logs` cannot read.                      |
 | `BRANCH`             | Optional    | `main`; branch used when fetching deployment metadata.                                              |
 | `ENV`                | Optional    | `prod` displays the release tag on the info card; other values display `dev build`.                 |
 | `TZ`                 | Optional    | Process/container timezone; the example uses `Europe/London`. Affects live notification scheduling. |
