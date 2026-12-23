@@ -128,19 +128,25 @@ Do not put these in `.env`:
 
 ### AI chat
 
-| Variable               | Requirement           | Default / purpose                             |
-| ---------------------- | --------------------- | --------------------------------------------- |
-| `OPENAI_ACTIVE`        | Optional              | `false`; set exactly `true` to enable OpenAI. |
-| `OPENAI_API_KEY`       | When OpenAI is active | OpenAI API key.                               |
-| `OPENAI_MODEL`         | Optional              | `gpt-4o`.                                     |
-| `GOOGLEAI_ACTIVE`      | Optional              | `false`; set exactly `true` to enable Gemini. |
-| `GOOGLEAI_API_KEY`     | When Gemini is active | Google AI API key.                            |
-| `GOOGLEAI_MODEL`       | Optional              | `gemini-2.5-flash-lite`.                      |
-| `GOOGLEAI_IMAGE_MODEL` | Optional              | `gemini-2.5-flash-image-preview`.             |
+`/chat` comes from [`@pookiesoft/bongbot-ai`](https://github.com/PookieSoft/BongBot-AI#environment-variables). Its README covers every setting; these are the main ones.
+
+| Variable              | Requirement           | Default / purpose                                                                                           |
+| --------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `OPENAI_ACTIVE`       | Optional              | `false`; set exactly `true` to enable OpenAI.                                                               |
+| `OPENAI_API_KEY`      | When OpenAI is active | OpenAI API key.                                                                                             |
+| `OPENAI_MODEL`        | Optional              | `gpt-6-luna`.                                                                                               |
+| `GOOGLEAI_ACTIVE`     | Optional              | `false`; set exactly `true` to enable Gemini.                                                               |
+| `GOOGLEAI_API_KEY`    | When Gemini is active | Google AI API key.                                                                                          |
+| `GOOGLEAI_MODEL`      | Optional              | `gemini-3.1-flash-lite`.                                                                                    |
+| `AI_IMAGE_SEARCH`     | Optional              | What to search Safebooru for, to show a picture with each reply. Without it, replies use a bundled picture. |
+| `AI_IMAGE_PROVIDER`   | Optional              | `booru`; set `gemini` to draw the pictures with `GOOGLEAI_IMAGE_MODEL` instead.                             |
+| `AI_COOLDOWN_SECONDS` | Optional              | `10`; seconds each user waits between messages.                                                             |
+| `AI_TIMEOUT_SECONDS`  | Optional              | `30`; seconds to wait for the model.                                                                        |
+| `AI_DATABASE_PATH`    | Optional              | `./data/ai.db`; SQLite file that stores chat history.                                                       |
 
 - OpenAI takes precedence if both providers are enabled.
-- With neither enabled, `/chat` returns a fallback media response.
-- The model names are code defaults. Change them to suit your provider and account.
+- With neither enabled, `/chat` replies that no AI service is active.
+- Each channel has its own history, which survives restarts if `data/` is on a persistent volume. A conversation is forgotten about an hour after its last message.
 
 ### Quotes
 
@@ -163,7 +169,7 @@ Do not put these in `.env`:
 - Image search uses `@pookiesoft/bongbot-booru`. Safebooru needs no credentials.
 - Rating filtering depends on the board's tags.
 - Invalid provider settings fail when commands initialise.
-- Google AI chat configuration is separate.
+- The chatbot's pictures have their own settings (see [AI chat](#ai-chat)).
 
 ### Pterodactyl
 
@@ -224,6 +230,7 @@ Media commands: `/arab`, `/callirap`, `/cherry`, `/classic`, `/club_kid`, `/cree
 
 ## Upgrade from older versions
 
+- **AI chat:** pictures are no longer drawn by Gemini by default. Set `AI_IMAGE_SEARCH` to search for them, or `AI_IMAGE_PROVIDER=gemini` to keep drawing them. `/chat` no longer works in direct messages.
 - **Quotes:** `/create_quote`, `/get_quotes` and `/get_random_quotes` are now `/quote` subcommands. Remove `QUOTEDB_URL`, `QUOTEDB_API_KEY` and `QUOTEDB_USER_ID` from your `.env`. Quotes stored in QuoteDB are not copied across; the SQLite database starts empty.
 - **Image search:** Google Custom Search has been removed. Remove `GOOGLE_API_KEY` and `GOOGLE_CX` from your `.env`. `/fox` and `/clown` still work, now through Booru, and no command was lost.
 

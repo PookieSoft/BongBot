@@ -1,7 +1,6 @@
 import { ExtendedClient } from '@pookiesoft/bongbot-core';
 import arab from './arab.js';
 import callirap from './callirap.js';
-import chat_ai from './chat_ai.js';
 import cherry from './cherry.js';
 import classic from './classic.js';
 import club_kid from './club_kid.js';
@@ -23,6 +22,7 @@ import userinfo from './userinfo.js';
 import vape from './vape.js';
 import yes from './yes.js';
 import you from './you.js';
+import { chatbot } from '@pookiesoft/bongbot-ai';
 import { pterodactyl } from '@pookiesoft/bongbot-ptero';
 import { quotedb } from '@pookiesoft/bongbot-quote';
 import { Caller, commandBuilder } from '@pookiesoft/bongbot-core';
@@ -32,11 +32,12 @@ import {
     HttpImageDownloader,
     RetryingCaller,
 } from '@pookiesoft/bongbot-booru';
+import { apis } from '../config/index.js';
+import { selectChatModel } from '../helpers/select_chat_model.js';
 
 const commandsArray = [
     arab,
     callirap,
-    chat_ai,
     cherry,
     classic,
     club_kid,
@@ -66,5 +67,6 @@ export default function buildCommands(client: ExtendedClient) {
     const caller = new RetryingCaller(new Caller());
     const provider = createProvider(caller);
     const downloader = new HttpImageDownloader(caller);
-    return [...commandBuilder(client, commandsArray), ...buildBooruCommands(client, provider, downloader)];
+    const chat = chatbot.getData(selectChatModel(apis));
+    return [...commandBuilder(client, [...commandsArray, chat]), ...buildBooruCommands(client, provider, downloader)];
 }

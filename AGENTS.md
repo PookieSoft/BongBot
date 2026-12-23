@@ -2,7 +2,7 @@
 
 ## Project Description
 
-A Discord bot built in TypeScript, running on Node in Docker. It has its own commands (media clips, an AI chatbot, user info and more) and composes PookieSoft microbot packages for quotes (`@pookiesoft/bongbot-quote`), Pterodactyl server management (`@pookiesoft/bongbot-ptero`) and image search (`@pookiesoft/bongbot-booru`). Shared infrastructure (start-up, command registration, HTTP client, embeds) lives in the `@pookiesoft/bongbot-core` package.
+A Discord bot built in TypeScript, running on Node in Docker. It has its own commands (media clips, user info and more) and composes PookieSoft microbot packages for AI chat (`@pookiesoft/bongbot-ai`), quotes (`@pookiesoft/bongbot-quote`), Pterodactyl server management (`@pookiesoft/bongbot-ptero`) and image search (`@pookiesoft/bongbot-booru`). Shared infrastructure (start-up, command registration, HTTP client, embeds) lives in the `@pookiesoft/bongbot-core` package.
 
 ## Tech Stack:
 
@@ -26,7 +26,7 @@ The rules in this file are specific to this project and take precedence over the
     - `commands/` - Slash commands
         - `buildCommands.ts` - Builds the command list, including microbot commands
     - `config/` - Environment variable config (`index.ts`) and `validateRequiredConfig`
-    - `helpers/` - Local helpers (`caller.ts`, `errorBuilder.ts`, `embedBuilder.ts`, `randomFile.ts`, `interfaces.ts`)
+    - `helpers/` - Local helpers (`select_chat_model.ts`, `errorBuilder.ts`, `embedBuilder.ts`, `randomFile.ts`, `interfaces.ts`)
     - `files/`, `clubkid/` - Media files used by commands
     - `responses/` - Media files used by the chatbot and error responses
 - `tests/` - Test files, mirroring the `src/` layout
@@ -51,12 +51,13 @@ The following are imported from `@pookiesoft/bongbot-core` and should NOT be dup
 - `validateRequiredConfig` - Config validation utility
 - `ExtendedClient`, `Logger` - TypeScript interfaces
 
-`src/helpers/` (`caller.ts`, `errorBuilder.ts`, `embedBuilder.ts`) still holds local copies that predate bongbot-core. Use the core versions in new code, and migrate existing callers when you touch them.
+`src/helpers/` (`errorBuilder.ts`, `embedBuilder.ts`) still holds local copies that predate bongbot-core. Use the core versions in new code, and migrate existing callers when you touch them.
 
 ## Microbot Packages
 
 Microbot features are installed as packages, not copied into this repo:
 
+- `@pookiesoft/bongbot-ai` - `chatbot.getData(model)` (the `/chat` command). `selectChatModel` picks the model from `OPENAI_ACTIVE` and `GOOGLEAI_ACTIVE`; the package reads its other settings itself.
 - `@pookiesoft/bongbot-quote` - `quotedb` (the `/quote` command). Mention-to-quote replies call `executeReply` on the command named `quote`.
 - `@pookiesoft/bongbot-ptero` - `pterodactyl`
 - `@pookiesoft/bongbot-booru` - `buildCommands`, `createProvider`, `HttpImageDownloader`, `RetryingCaller`
@@ -121,6 +122,7 @@ npx vitest
 3. On `clientReady`, starts the TikTok client (`commands/naniko.ts`)
 4. On `interactionCreate`, forwards autocomplete interactions (used by Booru tag search); core handles slash commands
 5. On `messageCreate`, handles mentions: a mention with no other text creates a quote from the replied-to message (`executeReply`); a mention with text goes to the chatbot (`executeLegacy`)
+6. On `SIGINT` or `SIGTERM`, disconnects and closes the chat history
 
 ### Command Structure
 

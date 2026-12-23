@@ -1,5 +1,6 @@
 import { vi, describe, test, expect, beforeEach } from 'vitest';
-import { Collection } from 'discord.js';
+import { ChatCommand } from '@pookiesoft/bongbot-ai';
+import { Collection, InteractionContextType } from 'discord.js';
 import type { ExtendedClient } from '@pookiesoft/bongbot-core';
 
 // Core imports SQLite, whose module initialization needs the real filesystem API.
@@ -11,9 +12,6 @@ vi.doMock('../../src/commands/arab.js', () => ({
 }));
 vi.doMock('../../src/commands/callirap.js', () => ({
     default: { data: { name: 'callirap', toJSON: () => ({ name: 'callirap' }) } },
-}));
-vi.doMock('../../src/commands/chat_ai.js', () => ({
-    default: { data: { name: 'chat_ai', toJSON: () => ({ name: 'chat_ai' }) } },
 }));
 vi.doMock('../../src/commands/cherry.js', () => ({
     default: { data: { name: 'cherry', toJSON: () => ({ name: 'cherry' }) } },
@@ -125,7 +123,7 @@ describe('buildCommands', () => {
         expect(mockClient.commands?.has('ping')).toBe(true);
         expect(mockClient.commands?.has('help')).toBe(true);
         expect(mockClient.commands?.has('arab')).toBe(true);
-        expect(mockClient.commands?.has('chat_ai')).toBe(true);
+        expect(mockClient.commands?.has('chat')).toBe(true);
     });
 
     test('should return an array of command data in JSON format', () => {
@@ -161,6 +159,13 @@ describe('buildCommands', () => {
         const result = buildCommands(mockClient);
         expect(result.length).toBe(commandCount);
     });
+});
+
+test('registers the chat command from BongBot-AI, for servers only', () => {
+    const client = { commands: new Collection() } as unknown as ExtendedClient;
+    const chat = buildCommands(client).find((command) => command.name === 'chat');
+    expect(chat.contexts).toEqual([InteractionContextType.Guild]);
+    expect(client.commands.get('chat')).toBeInstanceOf(ChatCommand);
 });
 
 test('registers the real Booru search schema with autocomplete', () => {
