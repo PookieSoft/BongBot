@@ -60,6 +60,11 @@
     "pkg": "gcc-14-base"
   },
   {
+    "id": "CVE-2026-120664",
+    "severity": "UNKNOWN",
+    "pkg": "libssl3t64"
+  },
+  {
     "id": "CVE-2026-121481",
     "severity": "LOW",
     "pkg": "libssl3t64"
