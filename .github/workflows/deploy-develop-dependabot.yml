@@ -1,9 +1,13 @@
 name: PR CI & Test (Dependabot)
 
 # Thin caller for PookieSoft/workflows dependabot-pr-ci.
+#
+# Uses pull_request, because GitHub blocks pull_request_target in public repos by default. Dependabot runs
+# start with a read-only token, and the permissions below raise it. Pull requests from forks stay read-only.
+# These runs only see Dependabot secrets, so the smoke test needs DISCORD_API_KEY set as one.
 
 on:
-    pull_request_target:
+    pull_request:
         types: [opened, synchronize, reopened]
         branches: [main]
 
@@ -23,3 +27,52 @@ jobs:
             docker-image-name: bongbot-dependabot
             environment: Dev
         secrets: inherit
+
+    # Approve and merge the Dependabot PR once `ci` has passed. Major version updates are left for a
+    # human. A merge made with GITHUB_TOKEN does not fire the `push` trigger on deploy.yml, so this job
+    # starts the release itself with workflow_dispatch, which GITHUB_TOKEN is allowed to trigger.
+    # Needs the repo setting "Allow GitHub Actions to create and approve pull requests", because the
+    # main ruleset requires one approving review.
+    auto-merge:
+        needs: ci
+        if: github.actor == 'dependabot[bot]' && github.event.pull_request.user.login == 'dependabot[bot]'
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        permissions:
+            actions: write
+            checks: read
+            contents: write
+            pull-requests: write
+            statuses: read
+        steps:
+            - name: Fetch Dependabot metadata
+              id: metadata
+              uses: dependabot/fetch-metadata@v3
+              with:
+                  github-token: ${{ github.token }}
+
+            - name: Approve and merge
+              if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PR_URL: ${{ github.event.pull_request.html_url }}
+                  REPO: ${{ github.repository }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: |
+                  # Wait for every other check, as the security scan is not a required one.
+                  # gh exits non-zero while checks are pending or failed, so read the result instead.
+                  while true; do
+                      buckets=$(gh pr checks "$PR_URL" --json name,bucket --jq '.[] | select(.name != "auto-merge") | .bucket' || true)
+                      if grep -qE '^(fail|cancel)$' <<< "$buckets"; then
+                          echo "A check failed, so this PR is left open."
+                          exit 1
+                      fi
+                      if [ -n "$buckets" ] && ! grep -q '^pending$' <<< "$buckets"; then
+                          break
+                      fi
+                      sleep 15
+                  done
+                  gh pr review "$PR_URL" --approve --body "CI passed. Auto-approving Dependabot update."
+                  # Merge only the commit that was tested
+                  gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
+                  gh workflow run deploy.yml -R "$REPO" --ref main

@@ -24,3 +24,8 @@ updates:
       # Labels intentionally empty — version-bump labels are applied by the
       # centralised dependabot-pr-ci workflow on PR open.
       labels: []
+      # One PR for all minor and patch updates, so separate PRs do not block each other after the first
+      # auto-merge. Major updates still get their own PRs, for a human to review.
+      groups:
+          minor-and-patch:
+              update-types: ['minor', 'patch']
