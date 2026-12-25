@@ -61,7 +61,7 @@
   },
   {
     "id": "CVE-2026-120664",
-    "severity": "UNKNOWN",
+    "severity": "MEDIUM",
     "pkg": "libssl3t64"
   },
   {
