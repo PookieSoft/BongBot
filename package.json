@@ -11,10 +11,10 @@
     },
     "dependencies": {
         "@pookiesoft/bongbot-ai": "^1.0.0",
-        "@pookiesoft/bongbot-booru": "^1.0.5",
-        "@pookiesoft/bongbot-core": "^1.11.0",
-        "@pookiesoft/bongbot-ptero": "^2.0.7",
-        "@pookiesoft/bongbot-quote": "^3.0.3"
+        "@pookiesoft/bongbot-booru": "^1.0.15",
+        "@pookiesoft/bongbot-core": "^1.11.3",
+        "@pookiesoft/bongbot-ptero": "^2.1.1",
+        "@pookiesoft/bongbot-quote": "^3.0.8"
     },
     "devDependencies": {
         "@types/node-schedule": "^2.1.8",
