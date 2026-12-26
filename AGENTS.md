@@ -79,7 +79,7 @@ Tests assert behaviour, not implementation. A change that does not alter behavio
 
 1. **Red** - Write a failing test first that describes the desired behaviour. Run it and confirm it fails for the expected reason (not a syntax/import error) before writing any production code.
 2. **Green** - Write the minimum production code needed to make the failing test pass. Do not add untested behaviour, speculative features, or extra branches.
-3. **Refactor** - With all tests green, clean up the code and tests while keeping the full suite passing. Re-run tests after every refactor.
+3. **Refactor** - With all tests green, clean up the code and tests while keeping the full suite passing. Re-run tests after every refactor. Read the whole diff for the cycle, looking for duplication, dead branches, needless types and overlapping tests.
 
 Rules:
 
@@ -89,7 +89,9 @@ Rules:
 - Do not delete, skip (`.skip`, `xit`, `.todo`), or weaken existing tests to make a change pass. If a test is genuinely wrong, fix the test as its own explicit step and explain why.
 - Run the relevant test file after each step, and run the full suite (`npm test`) before considering a task complete. Coverage must not decrease.
 - When reporting work, state the test(s) written, that they were observed failing, and that they now pass.
-- Once a Red - Green - Refactor cycle is complete, commit that increment.
+- Commit each cycle in two steps: the test and the code that passes it, then a separate `refactor:` commit.
+- Every cycle needs its `refactor:` commit. If there is nothing to refactor, add an empty one that says so: `git commit --allow-empty -m "refactor: nothing to refactor in <cycle>"`.
+- A PR that changes behaviour without a `refactor:` commit for each cycle will be rejected.
 - Negative paths must be explicitly tested. If a branch is unreachable, ask "why". If it is truly unreachable, remove it.
 
 ## Build and Development Commands
