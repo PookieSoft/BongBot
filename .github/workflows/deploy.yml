@@ -21,6 +21,7 @@ jobs:
     environment:
         runs-on: ubuntu-latest
         permissions:
+            actions: read
             contents: read
         outputs:
             name: ${{ steps.choose.outputs.name }}
@@ -31,12 +32,22 @@ jobs:
 
             - name: Choose the environment
               id: choose
+              env:
+                  GH_TOKEN: ${{ github.token }}
               run: |
                   name=Prod
                   if [ "$GITHUB_ACTOR" = 'github-actions[bot]' ] &&
-                      [ "$(git log -1 --format=%an)" = 'dependabot[bot]' ] &&
-                      [ -n "$(git tag --points-at HEAD^ 'v*')" ]; then
-                      name=Prod-Dependabot
+                      [ "$(git log -1 --format=%an)" = 'dependabot[bot]' ]; then
+                      # The previous commit's release may still be running, so give it up to 10 minutes.
+                      # One that awaits approval has the status "waiting", which ends the loop.
+                      for _ in {1..40}; do
+                          gh run list --workflow deploy.yml --commit "$(git rev-parse HEAD^)" --json status --jq '.[].status' |
+                              grep -qE 'queued|in_progress' || break
+                          sleep 15
+                      done
+                      if git fetch --tags && [ -n "$(git tag --points-at HEAD^ 'v*')" ]; then
+                          name=Prod-Dependabot
+                      fi
                   fi
                   echo "name=$name" | tee -a "$GITHUB_OUTPUT"
 
