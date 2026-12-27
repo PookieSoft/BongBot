@@ -40,10 +40,8 @@ vi.doMock('../src/commands/buildCommands.js', () => ({
     default: vi.fn(),
 }));
 
-vi.doMock('../src/commands/naniko.js', () => ({
-    default: vi.fn().mockImplementation(function () {
-        return {};
-    }),
+vi.doMock('@pookiesoft/bongbot-tiktok', () => ({
+    startLiveNotifier: vi.fn(),
 }));
 
 describe('BongBot index.ts', () => {
@@ -154,12 +152,10 @@ describe('BongBot index.ts', () => {
         });
     });
 
-    it('initializes TikTok client on clientReady', async () => {
-        const TikTok = (await import('../src/commands/naniko.js')).default;
-        const readyHandler = mockBot.on.mock.calls.find((c: any[]) => c[0] === 'clientReady')[1];
+    it("starts the live notifier with the bot's own logger", async () => {
+        const { startLiveNotifier } = await import('@pookiesoft/bongbot-tiktok');
 
-        readyHandler();
-        expect(TikTok).toHaveBeenCalled();
+        expect(startLiveNotifier).toHaveBeenCalledExactlyOnceWith(mockBot, { logger: mockBot.logger });
     });
 });
 
