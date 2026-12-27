@@ -5,6 +5,7 @@ const mockExecuteLegacy = vi.fn<any>(() => Promise.resolve({ content: 'pong lega
 
 const mockDestroy = vi.fn<() => Promise<void>>(() => Promise.resolve());
 const mockCloseChat = vi.fn();
+const mockCloseQuotes = vi.fn(() => Promise.resolve());
 const mockClosePterodactyl = vi.fn(() => Promise.resolve());
 const processOnce = vi.spyOn(process, 'once');
 
@@ -17,7 +18,7 @@ vi.doMock('@pookiesoft/bongbot-core', () => {
                 destroy: mockDestroy,
                 logger: { info: vi.fn(), error: vi.fn() },
                 commands: new Map([
-                    ['quote', { executeReply: mockExecuteReply }],
+                    ['quote', { executeReply: mockExecuteReply, close: mockCloseQuotes }],
                     ['pterodactyl', { close: mockClosePterodactyl }],
                     ['chat', { executeLegacy: mockExecuteLegacy, close: mockCloseChat }],
                 ]),
@@ -164,12 +165,14 @@ describe('BongBot index.ts', () => {
         beforeEach(() => {
             mockDestroy.mockClear();
             mockCloseChat.mockClear();
+            mockCloseQuotes.mockClear();
             mockClosePterodactyl.mockClear();
         });
 
-        it('disconnects, closes the chat history and exits', async () => {
+        it('disconnects, closes the quote storage and chat history, and exits', async () => {
             const exit = await stop();
             expect(mockDestroy).toHaveBeenCalledOnce();
+            expect(mockCloseQuotes).toHaveBeenCalledOnce();
             expect(mockCloseChat).toHaveBeenCalledOnce();
             expect(exit).toHaveBeenCalledWith(0);
         });
@@ -193,6 +196,14 @@ describe('BongBot index.ts', () => {
             await stop();
             expect(mockBot.logger.error).toHaveBeenCalledWith(error);
             expect(mockDestroy).toHaveBeenCalledOnce();
+        });
+
+        it('still closes the chat history when the quote storage cannot be closed', async () => {
+            const error = new Error('Quotes are locked');
+            mockCloseQuotes.mockRejectedValueOnce(error);
+            await stop();
+            expect(mockBot.logger.error).toHaveBeenCalledWith(error);
+            expect(mockCloseChat).toHaveBeenCalledOnce();
         });
 
         it('still closes the chat history when it cannot disconnect', async () => {

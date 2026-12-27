@@ -33,6 +33,7 @@ async function stop() {
     // Removes the buttons from open server panels, which needs the connection
     await bot.commands.get('pterodactyl')!.close().catch(logError);
     await bot.destroy().catch(logError);
+    await bot.commands.get('quote')!.close().catch(logError);
     bot.commands.get('chat')!.close();
     process.exit(0);
 }

@@ -59,7 +59,7 @@ The following are imported from `@pookiesoft/bongbot-core` and should NOT be dup
 Microbot features are installed as packages, not copied into this repo:
 
 - `@pookiesoft/bongbot-ai` - `chatbot.getData(model)` (the `/chat` command). `selectChatModel` picks the model from `OPENAI_ACTIVE` and `GOOGLEAI_ACTIVE`; the package reads its other settings itself.
-- `@pookiesoft/bongbot-quote` - `quotedb` (the `/quote` command). Mention-to-quote replies call `executeReply` on the command named `quote`.
+- `@pookiesoft/bongbot-quote` - `createLazyQuoteCommand` (the `/quote` command, wrapped in `buildCommands.ts` so its storage can be closed). Mention-to-quote replies call `executeReply` on the command named `quote`.
 - `@pookiesoft/bongbot-ptero` - `pterodactyl`
 - `@pookiesoft/bongbot-booru` - `buildCommands`, `createProvider`, `HttpImageDownloader`, `RetryingCaller`
 
