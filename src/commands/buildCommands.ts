@@ -25,6 +25,7 @@ import you from './you.js';
 import { chatbot } from '@pookiesoft/bongbot-ai';
 import { pterodactyl } from '@pookiesoft/bongbot-ptero';
 import { quotedb } from '@pookiesoft/bongbot-quote';
+import { startLiveNotifications } from '@pookiesoft/bongbot-tiktok';
 import { Caller, commandBuilder, LOGS_COMMAND } from '@pookiesoft/bongbot-core';
 import {
     buildCommands as buildBooruCommands,
@@ -69,5 +70,9 @@ export default function buildCommands(client: ExtendedClient) {
     const provider = createProvider(caller);
     const downloader = new HttpImageDownloader(caller);
     const chat = chatbot.getData(selectChatModel(apis));
-    return [...commandBuilder(client, [...commandsArray, chat]), ...buildBooruCommands(client, provider, downloader)];
+    const liveCommands = startLiveNotifications(client, { logger: client.logger });
+    return [
+        ...commandBuilder(client, [...commandsArray, chat, ...liveCommands]),
+        ...buildBooruCommands(client, provider, downloader),
+    ];
 }
