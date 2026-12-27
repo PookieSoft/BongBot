@@ -205,7 +205,7 @@ The notifier polls TikTok every minute during the configured hours. It sends at 
 
 | Command                                                                   | Purpose                                                       |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `/help [command]`                                                         | List registered commands or show help for one command.        |
+| `/help [command]`                                                         | List commands, or show help for a command or subcommand.      |
 | `/ping`                                                                   | Check bot responsiveness.                                     |
 | `/chat input:<message>`                                                   | Chat with AI; mentioning the bot with text also invokes chat. |
 | `/usercard [target]`                                                      | Show user information.                                        |

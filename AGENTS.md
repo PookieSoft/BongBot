@@ -129,7 +129,7 @@ npx vitest
 1. Calls bongbot-core's `startWithFunctions` with `buildCommands`, which populates the `bot.commands` Collection
 2. Validates BongBot's additional config with `validateRequiredConfig()` from `src/config`
 3. On `clientReady`, starts the TikTok client (`commands/naniko.ts`)
-4. On `interactionCreate`, forwards autocomplete interactions (used by Booru tag search); core handles slash commands
+4. On `interactionCreate`, forwards autocomplete interactions (used by Booru tag search and `/help`); core handles slash commands
 5. On `messageCreate`, handles mentions: a mention with no other text creates a quote from the replied-to message (`executeReply`); a mention with text goes to the chatbot (`executeLegacy`)
 6. On `SIGINT` or `SIGTERM`, closes the open server panels, disconnects, then closes the quote storage and chat history
 
@@ -145,7 +145,7 @@ Optional command methods:
 
 - `executeReply(message, bot)`: For mention-based invocation without content (used by quote creation)
 - `executeLegacy(message, bot)`: For mention-based invocation with content (used by chat)
-- `autocomplete(interaction)`: For option autocomplete (used by Booru)
+- `autocomplete(interaction)`: For option autocomplete (used by Booru and `/help`)
 
 Commands are registered in `src/commands/buildCommands.ts` - add new commands to the `commandsArray`. It is passed to bongbot-core's `commandBuilder`, and Booru's commands are appended from its own `buildCommands`.
 
