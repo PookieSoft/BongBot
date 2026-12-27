@@ -24,8 +24,7 @@ import yes from './yes.js';
 import you from './you.js';
 import { chatbot } from '@pookiesoft/bongbot-ai';
 import { pterodactyl } from '@pookiesoft/bongbot-ptero';
-import { createLazyQuoteCommand, createQuoteModule } from '@pookiesoft/bongbot-quote';
-import type { QuoteModule } from '@pookiesoft/bongbot-quote';
+import { quotedb } from '@pookiesoft/bongbot-quote';
 import { Caller, commandBuilder, LOGS_COMMAND } from '@pookiesoft/bongbot-core';
 import {
     buildCommands as buildBooruCommands,
@@ -61,7 +60,7 @@ const commandsArray = [
     yes,
     you,
     pterodactyl,
-    buildQuoteCommand(),
+    quotedb,
     LOGS_COMMAND,
 ];
 
@@ -71,11 +70,4 @@ export default function buildCommands(client: ExtendedClient) {
     const downloader = new HttpImageDownloader(caller);
     const chat = chatbot.getData(selectChatModel(apis));
     return [...commandBuilder(client, [...commandsArray, chat]), ...buildBooruCommands(client, provider, downloader)];
-}
-
-/** Opens the quote storage on first use. Unlike Quote's own `quotedb`, it can be closed. */
-function buildQuoteCommand() {
-    let quotes: QuoteModule | undefined;
-    const command = createLazyQuoteCommand({}, async (options) => (quotes = await createQuoteModule(options)));
-    return { ...command, close: async () => quotes?.close() };
 }

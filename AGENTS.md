@@ -59,7 +59,7 @@ The following are imported from `@pookiesoft/bongbot-core` and should NOT be dup
 Microbot features are installed as packages, not copied into this repo:
 
 - `@pookiesoft/bongbot-ai` - `chatbot.getData(model)` (the `/chat` command). `selectChatModel` picks the model from `OPENAI_ACTIVE` and `GOOGLEAI_ACTIVE`; the package reads its other settings itself.
-- `@pookiesoft/bongbot-quote` - `createLazyQuoteCommand` (the `/quote` command, wrapped in `buildCommands.ts` so its storage can be closed). Mention-to-quote replies call `executeReply` on the command named `quote`.
+- `@pookiesoft/bongbot-quote` - `quotedb` (the `/quote` command). Mention-to-quote replies call `executeReply` on the command named `quote`.
 - `@pookiesoft/bongbot-ptero` - `pterodactyl`
 - `@pookiesoft/bongbot-booru` - `buildCommands`, `createProvider`, `HttpImageDownloader`, `RetryingCaller`
 
@@ -131,7 +131,8 @@ npx vitest
 3. On `clientReady`, starts the TikTok client (`commands/naniko.ts`)
 4. On `interactionCreate`, forwards autocomplete interactions (used by Booru tag search and `/help`); core handles slash commands
 5. On `messageCreate`, handles mentions: a mention with no other text creates a quote from the replied-to message (`executeReply`); a mention with text goes to the chatbot (`executeLegacy`)
-6. On `SIGINT` or `SIGTERM`, closes the open server panels, disconnects, then closes the quote storage and chat history
+
+On `SIGINT` or `SIGTERM`, core runs the cleanup that each package registered with its `onShutdown`, then disconnects and exits.
 
 ### Command Structure
 
