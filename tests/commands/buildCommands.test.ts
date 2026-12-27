@@ -77,7 +77,7 @@ vi.doMock('../../src/commands/you.js', () => ({
     default: { data: { name: 'you', toJSON: () => ({ name: 'you' }) } },
 }));
 
-// Mock bongbot-ptero to avoid loading native dependencies
+// Mock bongbot-ptero package
 vi.doMock('@pookiesoft/bongbot-ptero', () => ({
     pterodactyl: { data: { name: 'pterodactyl', toJSON: () => ({ name: 'pterodactyl' }) } },
 }));
