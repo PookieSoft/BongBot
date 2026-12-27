@@ -62,7 +62,7 @@ Microbot features are installed as packages, not copied into this repo:
 - `@pookiesoft/bongbot-quote` - `quotedb` (the `/quote` command). Mention-to-quote replies call `executeReply` on the command named `quote`.
 - `@pookiesoft/bongbot-ptero` - `pterodactyl`
 - `@pookiesoft/bongbot-booru` - `buildCommands`, `createProvider`, `HttpImageDownloader`, `RetryingCaller`
-- `@pookiesoft/bongbot-tiktok` - `startLiveNotifier(bot, { logger })`. It has no commands and reads its settings itself.
+- `@pookiesoft/bongbot-tiktok` - `startLiveNotifications(client, { logger })` starts the checks and returns the `/register`, `/unregister` and `/streamers` commands.
 
 See each package's README for its setup, environment variables and storage needs.
 
@@ -127,11 +127,10 @@ npx vitest
 
 `src/index.ts` bootstraps the bot:
 
-1. Calls bongbot-core's `startWithFunctions` with `buildCommands`, which populates the `bot.commands` Collection
+1. Calls bongbot-core's `startWithFunctions` with `buildCommands`, which starts the TikTok live notifications and populates the `bot.commands` Collection
 2. Validates BongBot's additional config with `validateRequiredConfig()` from `src/config`
-3. Starts the TikTok live notifier with `startLiveNotifier`, which throws if its settings are wrong
-4. On `interactionCreate`, forwards autocomplete interactions (used by Booru tag search and `/help`); core handles slash commands
-5. On `messageCreate`, handles mentions: a mention with no other text creates a quote from the replied-to message (`executeReply`); a mention with text goes to the chatbot (`executeLegacy`)
+3. On `interactionCreate`, forwards autocomplete interactions (used by Booru tag search and `/help`); core handles slash commands
+4. On `messageCreate`, handles mentions: a mention with no other text creates a quote from the replied-to message (`executeReply`); a mention with text goes to the chatbot (`executeLegacy`)
 
 On `SIGINT` or `SIGTERM`, core runs the cleanup that each package registered with its `onShutdown`, then disconnects and exits.
 
