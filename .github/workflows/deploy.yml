@@ -31,15 +31,14 @@ jobs:
 
             - name: Choose the environment
               id: choose
-              env:
-                  ACTOR: ${{ github.actor }}
               run: |
                   name=Prod
-                  if [ "$ACTOR" = 'github-actions[bot]' ] && [ -n "$(git tag --points-at HEAD^ 'v*')" ]; then
+                  if [ "$GITHUB_ACTOR" = 'github-actions[bot]' ] &&
+                      [ "$(git log -1 --format=%an)" = 'dependabot[bot]' ] &&
+                      [ -n "$(git tag --points-at HEAD^ 'v*')" ]; then
                       name=Prod-Dependabot
                   fi
-                  echo "Releasing through $name"
-                  echo "name=$name" >> "$GITHUB_OUTPUT"
+                  echo "name=$name" | tee -a "$GITHUB_OUTPUT"
 
     release:
         needs: environment
