@@ -56,7 +56,7 @@ The entry point orchestrates bot startup in this sequence:
 | ------------------- | ----- | ----------------------------------------------------------------------------------------- |
 | `interactionCreate` | 24-44 | Handles slash command execution with deferred replies                                     |
 | `messageCreate`     | 47-64 | Handles mention-based invocation (quote creation via `@pookiesoft/bongbot-quote` or chat) |
-| `clientReady`       | 67-80 | Registers commands with Discord API, sets presence, initializes TikTok notifier           |
+| `clientReady`       | 67-80 | Registers commands with Discord API, sets presence                                        |
 
 ### 1.3 Command Structure
 
@@ -217,18 +217,6 @@ This module-level state:
 - Lost on bot restart
 - Not shared across bot instances (scaling issue)
 - Memory leak potential (only splices when exceeding 100 messages)
-
-#### 2.3.2 TikTok Client Global Variable
-
-**Severity: Low**
-
-**File: `src/index.ts` line 15:**
-
-```typescript
-let tiktok_client;
-```
-
-Declared at module scope but assigned in event handler (line 76). The variable is never used after assignment.
 
 ### 2.4 Error Handling Gaps
 
