@@ -14,6 +14,7 @@ BongBot is a Discord bot made for fun. It has slash commands for quotes, image s
 - **Quotes**: stored in a local SQLite database
 - **Image search**: BongBot-Booru, using Safebooru or Gelbooru
 - **Server management**: Pterodactyl registration, status and power controls
+- **Live notifications**: tells Discord channels when a TikTok streamer goes live
 - **Logs**: `/logs` shows the bot's recent logs, only to the owner of the Discord application or its team
 
 It also shows user and server information. All commands are slash commands.
@@ -187,13 +188,15 @@ Panel URLs must resolve to public IP addresses, even when their hostnames are al
 
 ### Live notifications
 
+These come from [`@pookiesoft/bongbot-tiktok`](https://github.com/PookieSoft/BongBot-TikTok#environment-variables). **BongBot stops at startup if a required setting is missing or the hours are not valid.**
+
 | Variable                  | Requirement                    | Default / purpose                                                                          |
 | ------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
 | `TIKTOK_USERNAME`         | To enable notifications        | Empty disables monitoring.                                                                 |
-| `TIKTOK_LIVE_CHANNEL_IDS` | For delivery                   | Comma-separated channel IDs, without surrounding spaces.                                   |
+| `TIKTOK_LIVE_CHANNEL_IDS` | When monitoring is enabled     | Comma-separated channel IDs.                                                               |
 | `LIVE_DISPLAY_NAME`       | When monitoring is enabled     | Name displayed in notifications.                                                           |
 | `LIVE_START_TIME`         | Optional                       | `15`; first polling hour, from 0 to 23.                                                    |
-| `LIVE_END_TIME`           | Optional                       | `18`; last polling hour, from 0 to 23.                                                     |
+| `LIVE_END_TIME`           | Optional                       | `18`; last polling hour, from 0 to 23. Must not be before the first.                       |
 | `TWITCH_STREAM`           | Optional                       | Leave empty to omit the Twitch link; any nonempty string enables it, including `false`.    |
 | `TWITCH_USERNAME`         | When Twitch link is enabled    | Twitch username.                                                                           |
 | `INSTA_STREAM`            | Optional                       | Leave empty to omit the Instagram link; any nonempty string enables it, including `false`. |

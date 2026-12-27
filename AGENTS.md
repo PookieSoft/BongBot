@@ -2,7 +2,7 @@
 
 ## Project Description
 
-A Discord bot built in TypeScript, running on Node in Docker. It has its own commands (media clips, user info and more) and composes PookieSoft microbot packages for AI chat (`@pookiesoft/bongbot-ai`), quotes (`@pookiesoft/bongbot-quote`), Pterodactyl server management (`@pookiesoft/bongbot-ptero`) and image search (`@pookiesoft/bongbot-booru`). Shared infrastructure (start-up, command registration, HTTP client, embeds) lives in the `@pookiesoft/bongbot-core` package.
+A Discord bot built in TypeScript, running on Node in Docker. It has its own commands (media clips, user info and more) and composes PookieSoft microbot packages for AI chat (`@pookiesoft/bongbot-ai`), quotes (`@pookiesoft/bongbot-quote`), Pterodactyl server management (`@pookiesoft/bongbot-ptero`), image search (`@pookiesoft/bongbot-booru`) and TikTok live notifications (`@pookiesoft/bongbot-tiktok`). Shared infrastructure (start-up, command registration, HTTP client, embeds) lives in the `@pookiesoft/bongbot-core` package.
 
 ## Tech Stack:
 
@@ -62,6 +62,7 @@ Microbot features are installed as packages, not copied into this repo:
 - `@pookiesoft/bongbot-quote` - `quotedb` (the `/quote` command). Mention-to-quote replies call `executeReply` on the command named `quote`.
 - `@pookiesoft/bongbot-ptero` - `pterodactyl`
 - `@pookiesoft/bongbot-booru` - `buildCommands`, `createProvider`, `HttpImageDownloader`, `RetryingCaller`
+- `@pookiesoft/bongbot-tiktok` - `startLiveNotifier(bot, { logger })`. It has no commands and reads its settings itself.
 
 See each package's README for its setup, environment variables and storage needs.
 
@@ -128,7 +129,7 @@ npx vitest
 
 1. Calls bongbot-core's `startWithFunctions` with `buildCommands`, which populates the `bot.commands` Collection
 2. Validates BongBot's additional config with `validateRequiredConfig()` from `src/config`
-3. On `clientReady`, starts the TikTok client (`commands/naniko.ts`)
+3. Starts the TikTok live notifier with `startLiveNotifier`, which throws if its settings are wrong
 4. On `interactionCreate`, forwards autocomplete interactions (used by Booru tag search and `/help`); core handles slash commands
 5. On `messageCreate`, handles mentions: a mention with no other text creates a quote from the replied-to message (`executeReply`); a mention with text goes to the chatbot (`executeLegacy`)
 
