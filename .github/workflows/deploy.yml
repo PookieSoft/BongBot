@@ -16,7 +16,32 @@ permissions:
     packages: read
 
 jobs:
+    # Releases started by the Dependabot auto-merge job skip the Prod approval, but only if the commit
+    # before the update was already released. Otherwise they would also ship work that awaits approval.
+    environment:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        outputs:
+            name: ${{ steps.choose.outputs.name }}
+        steps:
+            - uses: actions/checkout@v5
+              with:
+                  fetch-depth: 0
+
+            - name: Choose the environment
+              id: choose
+              run: |
+                  name=Prod
+                  if [ "$GITHUB_ACTOR" = 'github-actions[bot]' ] &&
+                      [ "$(git log -1 --format=%an)" = 'dependabot[bot]' ] &&
+                      [ -n "$(git tag --points-at HEAD^ 'v*')" ]; then
+                      name=Prod-Dependabot
+                  fi
+                  echo "name=$name" | tee -a "$GITHUB_OUTPUT"
+
     release:
+        needs: environment
         uses: PookieSoft/workflows/.github/workflows/release.yml@v1
         with:
             runtime: node
@@ -24,5 +49,5 @@ jobs:
             docker-image-name: bongbot
             publish-package: false
             codecov-slug: PookieSoft/BongBot
-            environment: Prod
+            environment: ${{ needs.environment.outputs.name }}
         secrets: inherit
