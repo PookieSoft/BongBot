@@ -45,8 +45,7 @@ jobs:
                               grep -qE 'queued|in_progress' || break
                           sleep 15
                       done
-                      git fetch --tags
-                      if [ -n "$(git tag --points-at HEAD^ 'v*')" ]; then
+                      if git fetch --tags && [ -n "$(git tag --points-at HEAD^ 'v*')" ]; then
                           name=Prod-Dependabot
                       fi
                   fi
