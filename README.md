@@ -32,7 +32,7 @@ It also shows user and server information. All commands are slash commands.
 
 1. Invite the bot with the `bot` and `applications.commands` scopes.
 2. Enable Message Content Intent in the Discord developer portal.
-3. In the channels it uses, grant View Channel, Send Messages, Read Message History, Embed Links and Attach Files. Live notifications also need Mention Everyone to notify everyone.
+3. In the channels it uses, grant View Channel, Send Messages, Read Message History, Embed Links and Attach Files. Live notifications also need Mention Everyone, and Send Messages in Threads if used in a thread.
 
 **Give this bot its own application.** Core registers global commands and replaces the application's command list. Do not share a token with standalone BongBot services.
 
@@ -56,7 +56,7 @@ It also shows user and server information. All commands are slash commands.
     ```env
     DISCORD_API_KEY=your_discord_bot_token_here
     DISCORD_CHANNEL_ID=your_channel_id_here
-    # The example leaves AI and live notifications disabled.
+    # The example leaves AI disabled.
     # Configure the integrations you need using the tables below.
     ```
 
@@ -113,14 +113,14 @@ The defaults below apply when a variable is unset. `.env.example` explicitly sel
 
 ### Bot and logging
 
-| Variable             | Requirement | Default / purpose                                                                                   |
-| -------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
-| `DISCORD_API_KEY`    | Required    | Discord bot token.                                                                                  |
-| `DISCORD_CHANNEL_ID` | Optional    | Deployment card channel. If omitted, Core logs an error and skips the card.                         |
-| `DEFAULT_LOGGER`     | Optional    | `default` uses SQLite; `file` selects file logging, which `/logs` cannot read.                      |
-| `BRANCH`             | Optional    | `main`; branch used when fetching deployment metadata.                                              |
-| `ENV`                | Optional    | `prod` displays the release tag on the info card; other values display `dev build`.                 |
-| `TZ`                 | Optional    | Process/container timezone; the example uses `Europe/London`. Affects live notification scheduling. |
+| Variable             | Requirement | Default / purpose                                                                   |
+| -------------------- | ----------- | ----------------------------------------------------------------------------------- |
+| `DISCORD_API_KEY`    | Required    | Discord bot token.                                                                  |
+| `DISCORD_CHANNEL_ID` | Optional    | Deployment card channel. If omitted, Core logs an error and skips the card.         |
+| `DEFAULT_LOGGER`     | Optional    | `default` uses SQLite; `file` selects file logging, which `/logs` cannot read.      |
+| `BRANCH`             | Optional    | `main`; branch used when fetching deployment metadata.                              |
+| `ENV`                | Optional    | `prod` displays the release tag on the info card; other values display `dev build`. |
+| `TZ`                 | Optional    | Process/container timezone; the example uses `Europe/London`.                       |
 
 Do not put these in `.env`:
 
@@ -188,41 +188,36 @@ Panel URLs must resolve to public IP addresses, even when their hostnames are al
 
 ### Live notifications
 
-These come from [`@pookiesoft/bongbot-tiktok`](https://github.com/PookieSoft/BongBot-TikTok#environment-variables). **BongBot stops at startup if a required setting is missing or the hours are not valid.**
+| Variable               | Requirement | Default / purpose                                                     |
+| ---------------------- | ----------- | --------------------------------------------------------------------- |
+| `TIKTOK_DATABASE_PATH` | Optional    | `./data/tiktok.db`; SQLite file that stores the registered streamers. |
 
-| Variable                  | Requirement                    | Default / purpose                                                                          |
-| ------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
-| `TIKTOK_USERNAME`         | To enable notifications        | Empty disables monitoring.                                                                 |
-| `TIKTOK_LIVE_CHANNEL_IDS` | When monitoring is enabled     | Comma-separated channel IDs.                                                               |
-| `LIVE_DISPLAY_NAME`       | When monitoring is enabled     | Name displayed in notifications.                                                           |
-| `LIVE_START_TIME`         | Optional                       | `15`; first polling hour, from 0 to 23.                                                    |
-| `LIVE_END_TIME`           | Optional                       | `18`; last polling hour, from 0 to 23. Must not be before the first.                       |
-| `TWITCH_STREAM`           | Optional                       | Leave empty to omit the Twitch link; any nonempty string enables it, including `false`.    |
-| `TWITCH_USERNAME`         | When Twitch link is enabled    | Twitch username.                                                                           |
-| `INSTA_STREAM`            | Optional                       | Leave empty to omit the Instagram link; any nonempty string enables it, including `false`. |
-| `INSTA_USERNAME`          | When Instagram link is enabled | Instagram username.                                                                        |
+These come from [`@pookiesoft/bongbot-tiktok`](https://github.com/PookieSoft/BongBot-TikTok#readme). Run `/register` in the channel that should hear about a streamer. The bot checks each streamer every 2 minutes, all day, and announces each new stream once. **The message mentions `@everyone`.**
 
-The notifier polls TikTok every minute during the configured hours. It sends at most one live notification per local calendar day. The Twitch and Instagram settings only add links; BongBot does not monitor those services.
+**Keep `data/` on a persistent volume, or the registered streamers are lost when the container is replaced.** The Twitch and Instagram names only add links; BongBot does not monitor those services.
 
 ## Available Commands
 
-| Command                                                                   | Purpose                                                       |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `/help [command]`                                                         | List commands, or show help for a command or subcommand.      |
-| `/ping`                                                                   | Check bot responsiveness.                                     |
-| `/chat input:<message>`                                                   | Chat with AI; mentioning the bot with text also invokes chat. |
-| `/usercard [target]`                                                      | Show user information.                                        |
-| `/info`                                                                   | Show bot/server information.                                  |
-| `/fox`, `/clown`                                                          | Find random Shirakami Fubuki or Omaru Polka images.           |
-| `/booru search tag_1:<tag> [tag_2 … tag_5]`                               | Search the selected image board with tag autocomplete.        |
-| `/quote create quote:<text> author:<name>`                                | Create a quote.                                               |
-| `/quote recent [amount] [current_server_only]`                            | Get recent quotes; amount is 1–10, default 1.                 |
-| `/quote random [amount] [current_server_only]`                            | Get random quotes; amount is 1–10, default 1.                 |
-| `/pterodactyl register server_name:<name> server_url:<url> api_key:<key>` | Register a panel.                                             |
-| `/pterodactyl list`                                                       | List your registered panels.                                  |
-| `/pterodactyl manage [server_name]`                                       | Show server status and start/stop/restart controls.           |
-| `/pterodactyl update server_name:<name> [server_url] [api_key]`           | Update a registration.                                        |
-| `/pterodactyl remove server_name:<name>`                                  | Remove a registration.                                        |
+| Command                                                                   | Purpose                                                                              |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `/help [command]`                                                         | List commands, or show help for a command or subcommand.                             |
+| `/ping`                                                                   | Check bot responsiveness.                                                            |
+| `/chat input:<message>`                                                   | Chat with AI; mentioning the bot with text also invokes chat.                        |
+| `/usercard [target]`                                                      | Show user information.                                                               |
+| `/info`                                                                   | Show bot/server information.                                                         |
+| `/fox`, `/clown`                                                          | Find random Shirakami Fubuki or Omaru Polka images.                                  |
+| `/booru search tag_1:<tag> [tag_2 … tag_5]`                               | Search the selected image board with tag autocomplete.                               |
+| `/quote create quote:<text> author:<name>`                                | Create a quote.                                                                      |
+| `/quote recent [amount] [current_server_only]`                            | Get recent quotes; amount is 1–10, default 1.                                        |
+| `/quote random [amount] [current_server_only]`                            | Get random quotes; amount is 1–10, default 1.                                        |
+| `/pterodactyl register server_name:<name> server_url:<url> api_key:<key>` | Register a panel.                                                                    |
+| `/pterodactyl list`                                                       | List your registered panels.                                                         |
+| `/pterodactyl manage [server_name]`                                       | Show server status and start/stop/restart controls.                                  |
+| `/pterodactyl update server_name:<name> [server_url] [api_key]`           | Update a registration.                                                               |
+| `/pterodactyl remove server_name:<name>`                                  | Remove a registration.                                                               |
+| `/register username:<name> [twitch] [instagram]`                          | Announce a TikTok streamer in this channel. Needs permission to mention `@everyone`. |
+| `/unregister username:<name>`                                             | Stop announcing a TikTok streamer in this channel. Needs the same permission.        |
+| `/streamers`                                                              | List the TikTok streamers announced in this server.                                  |
 
 Media commands: `/arab`, `/callirap`, `/cherry`, `/classic`, `/club_kid`, `/creeper`, `/cringe`, `/dance`, `/die`, `/funk`, `/hentai`, `/hoe`, `/mirasi`, `/no`, `/roll`, `/sea`, `/vape`, `/yes`, `/you`.
 
@@ -234,6 +229,7 @@ Media commands: `/arab`, `/callirap`, `/cherry`, `/classic`, `/club_kid`, `/cree
 
 ## Upgrade from older versions
 
+- **Live notifications:** streamers are now registered with a command, so run `/register` once in each channel. Remove `TIKTOK_USERNAME`, `TIKTOK_LIVE_CHANNEL_IDS`, `LIVE_*`, `TWITCH_*` and `INSTA_*` from your `.env`.
 - **AI chat:** pictures are no longer drawn by Gemini by default. Set `AI_IMAGE_SEARCH` to search for them, or `AI_IMAGE_PROVIDER=gemini` to keep drawing them. `/chat` no longer works in direct messages. Gemini models whose names end in `-preview` no longer work, so set `GOOGLEAI_MODEL` to a released one or remove it.
 - **Quotes:** `/create_quote`, `/get_quotes` and `/get_random_quotes` are now `/quote` subcommands. Remove `QUOTEDB_URL`, `QUOTEDB_API_KEY` and `QUOTEDB_USER_ID` from your `.env`. Quotes stored in QuoteDB are not copied across; the SQLite database starts empty.
 - **Image search:** Google Custom Search has been removed. Remove `GOOGLE_API_KEY` and `GOOGLE_CX` from your `.env`. `/fox` and `/clown` still work, now through Booru, and no command was lost.
