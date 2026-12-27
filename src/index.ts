@@ -29,8 +29,16 @@ bot.on('interactionCreate', async (interaction) => {
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, stop);
 
 async function stop() {
-    await bot.destroy().catch((error: Error) => bot.logger.error(error));
-    bot.commands.get('chat')!.close();
+    const logError = (error: Error) => bot.logger.error(error);
+    // Removes the buttons from open server panels, which needs the connection
+    await bot.commands.get('pterodactyl')!.close().catch(logError);
+    await bot.destroy().catch(logError);
+    await bot.commands.get('quote')!.close().catch(logError);
+    try {
+        bot.commands.get('chat')!.close();
+    } catch (error) {
+        logError(error as Error);
+    }
     process.exit(0);
 }
 

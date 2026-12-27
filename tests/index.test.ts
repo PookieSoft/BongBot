@@ -5,6 +5,8 @@ const mockExecuteLegacy = vi.fn<any>(() => Promise.resolve({ content: 'pong lega
 
 const mockDestroy = vi.fn<() => Promise<void>>(() => Promise.resolve());
 const mockCloseChat = vi.fn();
+const mockCloseQuotes = vi.fn(() => Promise.resolve());
+const mockClosePterodactyl = vi.fn(() => Promise.resolve());
 const processOnce = vi.spyOn(process, 'once');
 
 vi.doMock('@pookiesoft/bongbot-core', () => {
@@ -16,7 +18,8 @@ vi.doMock('@pookiesoft/bongbot-core', () => {
                 destroy: mockDestroy,
                 logger: { info: vi.fn(), error: vi.fn() },
                 commands: new Map([
-                    ['quote', { executeReply: mockExecuteReply }],
+                    ['quote', { executeReply: mockExecuteReply, close: mockCloseQuotes }],
+                    ['pterodactyl', { close: mockClosePterodactyl }],
                     ['chat', { executeLegacy: mockExecuteLegacy, close: mockCloseChat }],
                 ]),
             };
@@ -154,7 +157,10 @@ describe('BongBot index.ts', () => {
 
     describe.each(['SIGINT', 'SIGTERM'])('on %s', (signal) => {
         async function stop() {
-            const exit = vi.spyOn(process, 'exit').mockReturnValue(undefined as never);
+            const exit = vi
+                .spyOn(process, 'exit')
+                .mockReset()
+                .mockReturnValue(undefined as never);
             await (processOnce.mock.calls as [string, Function][]).find(([name]) => name === signal)![1]();
             return exit;
         }
@@ -162,20 +168,53 @@ describe('BongBot index.ts', () => {
         beforeEach(() => {
             mockDestroy.mockClear();
             mockCloseChat.mockClear();
+            mockCloseQuotes.mockClear();
+            mockClosePterodactyl.mockClear();
         });
 
-        it('disconnects, closes the chat history and exits', async () => {
+        it('disconnects, closes the quote storage and chat history, and exits', async () => {
             const exit = await stop();
             expect(mockDestroy).toHaveBeenCalledOnce();
+            expect(mockCloseQuotes).toHaveBeenCalledOnce();
             expect(mockCloseChat).toHaveBeenCalledOnce();
             expect(exit).toHaveBeenCalledWith(0);
         });
 
-        it('still closes the chat history when it cannot disconnect', async () => {
-            const error = new Error('Already gone');
-            mockDestroy.mockRejectedValueOnce(error);
+        it('closes the server panels before it disconnects', async () => {
+            let finishClosing = () => {};
+            mockClosePterodactyl.mockReturnValueOnce(new Promise<void>((resolve) => (finishClosing = resolve)));
+            const stopping = stop();
+
+            expect(mockClosePterodactyl).toHaveBeenCalledOnce();
+            expect(mockDestroy).not.toHaveBeenCalled();
+
+            finishClosing();
+            await stopping;
+            expect(mockDestroy).toHaveBeenCalledOnce();
+        });
+
+        it('logs a failure to close the chat history and exits', async () => {
+            const error = new Error(`${signal}: cannot close the chat history`);
+            mockCloseChat.mockImplementationOnce(() => {
+                throw error;
+            });
             const exit = await stop();
             expect(mockBot.logger.error).toHaveBeenCalledWith(error);
+            expect(exit).toHaveBeenCalledWith(0);
+        });
+
+        it.each([
+            ['server panels', mockClosePterodactyl],
+            ['connection', mockDestroy],
+            ['quote storage', mockCloseQuotes],
+        ])('logs a failure to close the %s and finishes the other steps', async (name, close) => {
+            // The logger is never cleared, so each case needs its own message
+            const error = new Error(`${signal}: cannot close the ${name}`);
+            close.mockRejectedValueOnce(error);
+            const exit = await stop();
+            expect(mockBot.logger.error).toHaveBeenCalledWith(error);
+            expect(mockDestroy).toHaveBeenCalledOnce();
+            expect(mockCloseQuotes).toHaveBeenCalledOnce();
             expect(mockCloseChat).toHaveBeenCalledOnce();
             expect(exit).toHaveBeenCalledWith(0);
         });
