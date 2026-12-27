@@ -29,6 +29,8 @@ FROM gcr.io/distroless/cc-debian13:nonroot AS release
 WORKDIR /app
 
 COPY --from=builder /usr/local/bin/node /usr/local/bin/node
+# Node 26 needs this library, which the image does not include.
+COPY --from=builder /usr/lib/*-linux-gnu/libatomic.so.1 /usr/lib/
 COPY --from=builder /app/dist /app/dist
 COPY --from=builder --chown=65532:65532 /app/data /app/data
 COPY --from=builder /app/package.json /app/package.json
