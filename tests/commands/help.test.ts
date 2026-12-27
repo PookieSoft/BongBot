@@ -3,7 +3,7 @@ import { setupMockCleanup } from '../utils/testSetup.js';
 import { testCommandStructure, createMockInteraction, createMockClient } from '../utils/commandTestUtils.js';
 import helpCommand from '../../src/commands/help.js';
 import { SlashCommandBuilder } from 'discord.js';
-import type { ChatInputCommandInteraction } from 'discord.js';
+import type { AutocompleteInteraction, ChatInputCommandInteraction } from 'discord.js';
 import type { ExtendedClient } from '../../src/helpers/interfaces.js';
 
 // Setup standard mock cleanup
@@ -165,5 +165,33 @@ describe('help for commands with subcommands', () => {
         expect(embed.title).toBe('panel manage');
         expect(embed.description).toBe('Control a server');
         expect(embed.fields![0].value).toBe('server_name: Which server');
+    });
+
+    async function suggestionsFor(typed: string, from = client) {
+        const respond = vi.fn();
+        const interaction = { client: from, options: { getFocused: () => typed }, respond };
+        await helpCommand.autocomplete(interaction as unknown as AutocompleteInteraction);
+        return respond.mock.calls[0][0];
+    }
+
+    it.each([
+        ['', ['panel', 'panel manage', 'panel list', 'ping']],
+        ['MANAGE', ['panel manage']],
+        ['nonsense', []],
+    ])('suggests commands and subcommands matching "%s"', async (typed, names) => {
+        expect(await suggestionsFor(typed)).toEqual(names.map((name) => ({ name, value: name })));
+    });
+
+    it('suggests no more than the 25 names Discord allows', async () => {
+        const names = Array.from({ length: 30 }, (_, index) => `command${index}`);
+        const commands = new Map(
+            names.map((name) => [name, { data: new SlashCommandBuilder().setName(name).setDescription(name) }])
+        );
+
+        expect(await suggestionsFor('', { commands } as unknown as ExtendedClient)).toHaveLength(25);
+    });
+
+    it('asks Discord for suggestions while the user types', () => {
+        expect(helpCommand.data.toJSON().options![0]).toHaveProperty('autocomplete', true);
     });
 });
