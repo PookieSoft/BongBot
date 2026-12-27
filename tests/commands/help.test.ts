@@ -2,6 +2,7 @@ import { vi, describe, it, expect } from 'vitest';
 import { setupMockCleanup } from '../utils/testSetup.js';
 import { testCommandStructure, createMockInteraction, createMockClient } from '../utils/commandTestUtils.js';
 import helpCommand from '../../src/commands/help.js';
+import { SlashCommandBuilder } from 'discord.js';
 import type { ChatInputCommandInteraction } from 'discord.js';
 import type { ExtendedClient } from '../../src/helpers/interfaces.js';
 
@@ -119,5 +120,38 @@ describe('help command execution', () => {
         expect(result.embeds[0].description).toBe('A simple command with no options.');
         // Should not have an options field since there are no options
         expect(result.embeds[0].fields).toBeUndefined();
+    });
+});
+
+describe('help for commands with subcommands', () => {
+    const UNKNOWN = 'No command has that name. Run `/help` to list them all.';
+    const panel = {
+        data: new SlashCommandBuilder()
+            .setName('panel')
+            .setDescription('Manage servers')
+            .addSubcommand((subcommand) =>
+                subcommand
+                    .setName('manage')
+                    .setDescription('Control a server')
+                    .addStringOption((option) => option.setName('server_name').setDescription('Which server'))
+            )
+            .addSubcommand((subcommand) => subcommand.setName('list').setDescription('List servers')),
+        fullDesc: { description: 'All about servers', options: [] },
+    };
+    const ping = { data: new SlashCommandBuilder().setName('ping').setDescription('Pong') };
+    const client = {
+        commands: new Map<string, any>([
+            ['panel', panel],
+            ['ping', ping],
+        ]),
+    } as unknown as ExtendedClient;
+
+    async function helpWith(command: string) {
+        const interaction = { options: { getString: () => command } } as unknown as ChatInputCommandInteraction;
+        return (await helpCommand.execute(interaction, client)).embeds[0];
+    }
+
+    it.each(['nonsense', 'panel nonsense', 'ping manage'])('says when there is no command called %s', async (name) => {
+        expect((await helpWith(name)).description).toBe(UNKNOWN);
     });
 });

@@ -18,7 +18,11 @@ export default {
             const response = { embeds: [embed.toJSON()] };
             return response;
         }
-        let com = client.commands!.get(command);
+        const com = client.commands!.get(command);
+        if (!com) {
+            embed.setDescription('No command has that name. Run `/help` to list them all.');
+            return { embeds: [embed.toJSON()] };
+        }
         if (!com.fullDesc) {
             embed.setDescription('descriptive help not yet implemented for ' + command);
             return { embeds: [embed.toJSON()] };
