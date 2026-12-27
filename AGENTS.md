@@ -131,7 +131,7 @@ npx vitest
 3. On `clientReady`, starts the TikTok client (`commands/naniko.ts`)
 4. On `interactionCreate`, forwards autocomplete interactions (used by Booru tag search); core handles slash commands
 5. On `messageCreate`, handles mentions: a mention with no other text creates a quote from the replied-to message (`executeReply`); a mention with text goes to the chatbot (`executeLegacy`)
-6. On `SIGINT` or `SIGTERM`, disconnects and closes the chat history
+6. On `SIGINT` or `SIGTERM`, closes the open server panels, disconnects, then closes the quote storage and chat history
 
 ### Command Structure
 
