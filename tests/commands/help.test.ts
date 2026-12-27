@@ -158,4 +158,12 @@ describe('help for commands with subcommands', () => {
     it.each(['nonsense', 'panel nonsense', 'ping manage'])('says when there is no command called %s', async (name) => {
         expect((await helpWith(name)).description).toBe(UNKNOWN);
     });
+
+    it.each(['panel manage', 'Panel Manage'])('describes the subcommand in "%s" and its options', async (name) => {
+        const embed = await helpWith(name);
+
+        expect(embed.title).toBe('panel manage');
+        expect(embed.description).toBe('Control a server');
+        expect(embed.fields![0].value).toBe('server_name: Which server');
+    });
 });
