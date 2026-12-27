@@ -15,8 +15,12 @@ testCommandStructure(helpCommand, 'help');
 describe('help command execution', () => {
     it('should return a list of commands when no command is specified', async () => {
         const mockCommands = new Map<string, any>();
-        mockCommands.set('command1', { data: { name: 'command1' } });
-        mockCommands.set('command2', { data: { name: 'command2' } });
+        mockCommands.set('command1', {
+            data: new SlashCommandBuilder().setName('command1').setDescription('command1'),
+        });
+        mockCommands.set('command2', {
+            data: new SlashCommandBuilder().setName('command2').setDescription('command2'),
+        });
 
         const mockClient = createMockClient({
             commands: mockCommands,
@@ -38,7 +42,7 @@ describe('help command execution', () => {
     it('should return detailed help for a specified command', async () => {
         const mockCommands = new Map<string, any>();
         mockCommands.set('testcommand', {
-            data: { name: 'testcommand' },
+            data: new SlashCommandBuilder().setName('testcommand').setDescription('testcommand'),
             fullDesc: {
                 description: 'This is a test command.',
                 options: [
@@ -72,7 +76,7 @@ describe('help command execution', () => {
     it('should return a message for commands without full description', async () => {
         const mockCommands = new Map<string, any>();
         mockCommands.set('testcommand', {
-            data: { name: 'testcommand' },
+            data: new SlashCommandBuilder().setName('testcommand').setDescription('testcommand'),
         });
 
         const mockClient = createMockClient({
@@ -95,7 +99,7 @@ describe('help command execution', () => {
     it('should handle commands with no options', async () => {
         const mockCommands = new Map<string, any>();
         mockCommands.set('simplecommand', {
-            data: { name: 'simplecommand' },
+            data: new SlashCommandBuilder().setName('simplecommand').setDescription('simplecommand'),
             fullDesc: {
                 description: 'A simple command with no options.',
                 options: [],
