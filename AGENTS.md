@@ -89,7 +89,7 @@ Rules:
 - Do not delete, skip (`.skip`, `xit`, `.todo`), or weaken existing tests to make a change pass. If a test is genuinely wrong, fix the test as its own explicit step and explain why.
 - Run the relevant test file after each step, and run the full suite (`npm test`) before considering a task complete. Coverage must not decrease.
 - When reporting work, state the test(s) written, that they were observed failing, and that they now pass.
-- Commit each cycle in two steps: the test and the code that passes it, then a separate `refactor:` commit.
+- Commit each cycle in three steps: the test as one commit, the code that passes it as the second, then a separate `refactor:` commit.
 - Every cycle needs its `refactor:` commit. If there is nothing to refactor, add an empty one that says so: `git commit --allow-empty -m "refactor: nothing to refactor in <cycle>"`.
 - A PR that changes behaviour without a `refactor:` commit for each cycle will be rejected.
 - Negative paths must be explicitly tested. If a branch is unreachable, ask "why". If it is truly unreachable, remove it.
