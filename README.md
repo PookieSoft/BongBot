@@ -96,7 +96,7 @@ The image runs as Distroless's `nonroot` user (UID/GID `65532:65532`). Applicati
 
 ## Deploy to production
 
-Production runs from `daemons/prod/compose.yaml`. Each merge to `main` publishes `mirasi/bongbot:latest`. [Watchtower](https://github.com/nicholas-fedor/watchtower) (`daemons/watchtower/compose.yaml`) pulls it and restarts the bot. CI does not connect to the host.
+Production runs from `daemons/prod/compose.yaml`. Each merge to `main` publishes `mirasi/bongbot:latest` once its release is approved. Auto-merged Dependabot updates need no approval, unless an earlier merge is still unreleased. [Watchtower](https://github.com/nicholas-fedor/watchtower) (`daemons/watchtower/compose.yaml`) pulls it and restarts the bot. CI does not connect to the host.
 
 1. Copy both compose files to the host. Put `prod.env`, `data/` and `logs/` next to the BongBot one.
 2. Give `data/` and `logs/` to the image's user: `sudo chown -R 65532:65532 data logs`.

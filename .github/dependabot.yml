@@ -24,6 +24,11 @@ updates:
       # Labels intentionally empty — version-bump labels are applied by the
       # centralised dependabot-pr-ci workflow on PR open.
       labels: []
+      # These updates go live without approval, so give a bad release time to be noticed first.
+      # Security updates ignore this wait.
+      cooldown:
+          default-days: 7
+          exclude: ['@pookiesoft/*']
       # One PR for all minor and patch updates, so separate PRs do not block each other after the first
       # auto-merge. Major updates still get their own PRs, for a human to review.
       groups:
