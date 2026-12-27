@@ -190,27 +190,18 @@ describe('BongBot index.ts', () => {
             expect(mockDestroy).toHaveBeenCalledOnce();
         });
 
-        it('still disconnects when the server panels cannot be closed', async () => {
-            const error = new Error('Database is locked');
-            mockClosePterodactyl.mockRejectedValueOnce(error);
-            await stop();
-            expect(mockBot.logger.error).toHaveBeenCalledWith(error);
-            expect(mockDestroy).toHaveBeenCalledOnce();
-        });
-
-        it('still closes the chat history when the quote storage cannot be closed', async () => {
-            const error = new Error('Quotes are locked');
-            mockCloseQuotes.mockRejectedValueOnce(error);
-            await stop();
-            expect(mockBot.logger.error).toHaveBeenCalledWith(error);
-            expect(mockCloseChat).toHaveBeenCalledOnce();
-        });
-
-        it('still closes the chat history when it cannot disconnect', async () => {
-            const error = new Error('Already gone');
-            mockDestroy.mockRejectedValueOnce(error);
+        it.each([
+            ['server panels', mockClosePterodactyl],
+            ['connection', mockDestroy],
+            ['quote storage', mockCloseQuotes],
+        ])('logs a failure to close the %s and finishes the other steps', async (name, close) => {
+            // The logger is never cleared, so each case needs its own message
+            const error = new Error(`${signal}: cannot close the ${name}`);
+            close.mockRejectedValueOnce(error);
             const exit = await stop();
             expect(mockBot.logger.error).toHaveBeenCalledWith(error);
+            expect(mockDestroy).toHaveBeenCalledOnce();
+            expect(mockCloseQuotes).toHaveBeenCalledOnce();
             expect(mockCloseChat).toHaveBeenCalledOnce();
             expect(exit).toHaveBeenCalledWith(0);
         });
