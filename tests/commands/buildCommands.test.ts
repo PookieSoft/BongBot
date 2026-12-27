@@ -83,14 +83,8 @@ vi.doMock('@pookiesoft/bongbot-ptero', () => ({
 }));
 
 // Mock bongbot-quote package
-const closeQuotes = vi.fn();
-vi.doMock('@pookiesoft/bongbot-quote', () => ({
-    createQuoteModule: async () => ({ close: closeQuotes }),
-    createLazyQuoteCommand: (options: object, openStorage: (options: object) => Promise<unknown>) => ({
-        data: { name: 'quote', toJSON: () => ({ name: 'quote' }) },
-        execute: () => openStorage(options),
-    }),
-}));
+const quotedb = { data: { name: 'quote', toJSON: () => ({ name: 'quote' }) } };
+vi.doMock('@pookiesoft/bongbot-quote', () => ({ quotedb }));
 
 // Import after mocks are set up
 const { default: buildCommands } = await import('../../src/commands/buildCommands.js');
@@ -173,17 +167,10 @@ test('registers the chat command from BongBot-AI, for servers only', () => {
     expect(client.commands.get('chat')).toBeInstanceOf(ChatCommand);
 });
 
-test('closes the quote storage only if a quote command opened it', async () => {
+test('registers the quote command from BongBot-Quote', () => {
     const client = { commands: new Collection() } as unknown as ExtendedClient;
     buildCommands(client);
-    const quote = client.commands.get('quote');
-
-    await quote.close();
-    expect(closeQuotes).not.toHaveBeenCalled();
-
-    await quote.execute();
-    await quote.close();
-    expect(closeQuotes).toHaveBeenCalledOnce();
+    expect(client.commands.get('quote')).toBe(quotedb);
 });
 
 test('registers the logs command from BongBot-Core, hidden from members by default', () => {
