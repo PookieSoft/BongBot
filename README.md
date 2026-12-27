@@ -192,7 +192,7 @@ Panel URLs must resolve to public IP addresses, even when their hostnames are al
 | ---------------------- | ----------- | --------------------------------------------------------------------- |
 | `TIKTOK_DATABASE_PATH` | Optional    | `./data/tiktok.db`; SQLite file that stores the registered streamers. |
 
-These come from [`@pookiesoft/bongbot-tiktok`](https://github.com/PookieSoft/BongBot-TikTok#readme). Run `/register` in the channel that should hear about a streamer. The bot checks each streamer every 2 minutes, all day, and announces each new stream once. **The message mentions `@everyone`.**
+Live notifications come from [`@pookiesoft/bongbot-tiktok`](https://github.com/PookieSoft/BongBot-TikTok#readme). Run `/register` in the channel that should hear about a streamer. The bot checks each streamer every 2 minutes, all day, and announces each new stream once. **The message mentions `@everyone`.**
 
 **Keep `data/` on a persistent volume, or the registered streamers are lost when the container is replaced.** The Twitch and Instagram names only add links; BongBot does not monitor those services.
 
