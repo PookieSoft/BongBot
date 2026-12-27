@@ -157,7 +157,10 @@ describe('BongBot index.ts', () => {
 
     describe.each(['SIGINT', 'SIGTERM'])('on %s', (signal) => {
         async function stop() {
-            const exit = vi.spyOn(process, 'exit').mockReturnValue(undefined as never);
+            const exit = vi
+                .spyOn(process, 'exit')
+                .mockReset()
+                .mockReturnValue(undefined as never);
             await (processOnce.mock.calls as [string, Function][]).find(([name]) => name === signal)![1]();
             return exit;
         }
@@ -188,6 +191,16 @@ describe('BongBot index.ts', () => {
             finishClosing();
             await stopping;
             expect(mockDestroy).toHaveBeenCalledOnce();
+        });
+
+        it('logs a failure to close the chat history and exits', async () => {
+            const error = new Error(`${signal}: cannot close the chat history`);
+            mockCloseChat.mockImplementationOnce(() => {
+                throw error;
+            });
+            const exit = await stop();
+            expect(mockBot.logger.error).toHaveBeenCalledWith(error);
+            expect(exit).toHaveBeenCalledWith(0);
         });
 
         it.each([

@@ -34,7 +34,11 @@ async function stop() {
     await bot.commands.get('pterodactyl')!.close().catch(logError);
     await bot.destroy().catch(logError);
     await bot.commands.get('quote')!.close().catch(logError);
-    bot.commands.get('chat')!.close();
+    try {
+        bot.commands.get('chat')!.close();
+    } catch (error) {
+        logError(error as Error);
+    }
     process.exit(0);
 }
 
