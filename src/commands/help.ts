@@ -24,8 +24,7 @@ export default {
             let list: string[] = [];
             client.commands!.forEach((com) => list.push(com.data.name));
             embed.addFields({ name: 'commands', value: list.join('\n'), inline: true });
-            const response = { embeds: [embed.toJSON()] };
-            return response;
+            return { embeds: [embed.toJSON()] };
         }
         const topics = buildTopics(client);
         if (!topics.has(command)) {
@@ -39,10 +38,9 @@ export default {
         }
         embed.setTitle(command);
         embed.setDescription(topic.description);
-        let optionList: string[] = [];
-        topic.options?.forEach((option) => optionList.push(`${option.name}: ${option.description}`));
-        if (optionList.length > 0) {
-            embed.addFields({ name: 'options', value: optionList.join('\n'), inline: true });
+        if (topic.options?.length) {
+            const list = topic.options.map(({ name, description }) => `${name}: ${description}`).join('\n');
+            embed.addFields({ name: 'options', value: list, inline: true });
         }
         return { embeds: [embed.toJSON()] };
     },
