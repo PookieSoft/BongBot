@@ -40,10 +40,6 @@ vi.doMock('../src/commands/buildCommands.js', () => ({
     default: vi.fn(),
 }));
 
-vi.doMock('@pookiesoft/bongbot-tiktok', () => ({
-    startLiveNotifier: vi.fn(),
-}));
-
 describe('BongBot index.ts', () => {
     let bongCore: any;
     let mockBot: any;
@@ -150,12 +146,6 @@ describe('BongBot index.ts', () => {
             expect(ERROR_BUILDER.buildUnknownError).toHaveBeenCalled();
             expect(message.reply).toHaveBeenCalledTimes(2);
         });
-    });
-
-    it("starts the live notifier with the bot's own logger", async () => {
-        const { startLiveNotifier } = await import('@pookiesoft/bongbot-tiktok');
-
-        expect(startLiveNotifier).toHaveBeenCalledExactlyOnceWith(mockBot, { logger: mockBot.logger });
     });
 });
 

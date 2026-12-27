@@ -5,7 +5,7 @@ import type { ExtendedClient } from '@pookiesoft/bongbot-core';
 
 // Core imports SQLite, whose module initialization needs the real filesystem API.
 const { Caller, LOGS_COMMAND } = await import('@pookiesoft/bongbot-core');
-const commandCount = 30;
+const commandCount = 33;
 // Mock all command modules
 vi.doMock('../../src/commands/arab.js', () => ({
     default: { data: { name: 'arab', toJSON: () => ({ name: 'arab' }) } },
@@ -85,6 +85,13 @@ vi.doMock('@pookiesoft/bongbot-ptero', () => ({
 // Mock bongbot-quote package
 const quotedb = { data: { name: 'quote', toJSON: () => ({ name: 'quote' }) } };
 vi.doMock('@pookiesoft/bongbot-quote', () => ({ quotedb }));
+
+// Mock bongbot-tiktok package, which opens a database and starts a timer
+const liveCommands = ['register', 'unregister', 'streamers'].map((name) => ({
+    data: { name, toJSON: () => ({ name }) },
+}));
+const startLiveNotifications = vi.fn(() => liveCommands);
+vi.doMock('@pookiesoft/bongbot-tiktok', () => ({ startLiveNotifications }));
 
 // Import after mocks are set up
 const { default: buildCommands } = await import('../../src/commands/buildCommands.js');
@@ -171,6 +178,14 @@ test('registers the quote command from BongBot-Quote', () => {
     const client = { commands: new Collection() } as unknown as ExtendedClient;
     buildCommands(client);
     expect(client.commands.get('quote')).toBe(quotedb);
+});
+
+test("starts the live notifications with the bot's own logger, and registers their commands", () => {
+    startLiveNotifications.mockClear();
+    const client = { commands: new Collection(), logger: {} } as unknown as ExtendedClient;
+    buildCommands(client);
+    expect(startLiveNotifications).toHaveBeenCalledExactlyOnceWith(client, { logger: client.logger });
+    expect(client.commands.get('register')).toBe(liveCommands[0]);
 });
 
 test('registers the logs command from BongBot-Core, hidden from members by default', () => {
