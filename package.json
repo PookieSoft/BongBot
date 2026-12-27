@@ -10,7 +10,7 @@
         "test": "vitest run --silent --passWithNoTests"
     },
     "dependencies": {
-        "@pookiesoft/bongbot-ai": "^1.2.0",
+        "@pookiesoft/bongbot-ai": "^1.2.1",
         "@pookiesoft/bongbot-booru": "^1.2.0",
         "@pookiesoft/bongbot-core": "^2.0.2",
         "@pookiesoft/bongbot-ptero": "^2.8.0",
