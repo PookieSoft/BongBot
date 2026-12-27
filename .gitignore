@@ -11,4 +11,3 @@ dist/*
 data/*
 logs/*
 test-results/*
-build/
