@@ -94,6 +94,12 @@ Rules:
 - A PR that changes behaviour without a `refactor:` commit for each cycle will be rejected.
 - Negative paths must be explicitly tested. If a branch is unreachable, ask "why". If it is truly unreachable, remove it.
 
+### Final pass: remove verbosity
+
+After complete, validate all code with a sub agent for verbose logic, and refactor away any verbosity as a final pass to ensure minimal code is the final output.
+
+The sub agent gives an unbiased review, because it starts with a fresh context and has this one task.
+
 ## Build and Development Commands
 
 ```bash
