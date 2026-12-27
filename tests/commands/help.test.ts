@@ -142,7 +142,12 @@ describe('help for commands with subcommands', () => {
             .addSubcommand((subcommand) => subcommand.setName('list').setDescription('List servers')),
         fullDesc: { description: 'All about servers', options: [] },
     };
-    const ping = { data: new SlashCommandBuilder().setName('ping').setDescription('Pong') };
+    const ping = {
+        data: new SlashCommandBuilder()
+            .setName('ping')
+            .setDescription('Pong')
+            .addStringOption((option) => option.setName('manage').setDescription('Not a subcommand')),
+    };
     const client = {
         commands: new Map<string, any>([
             ['panel', panel],
