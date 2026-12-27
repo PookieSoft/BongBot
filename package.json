@@ -15,7 +15,7 @@
         "@pookiesoft/bongbot-core": "^2.0.2",
         "@pookiesoft/bongbot-ptero": "^2.8.0",
         "@pookiesoft/bongbot-quote": "^3.1.1",
-        "@pookiesoft/bongbot-tiktok": "^0.1.0"
+        "@pookiesoft/bongbot-tiktok": "^1.0.0"
     },
     "devDependencies": {
         "@vitest/coverage-v8": "^5.1.2",
