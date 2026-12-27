@@ -62,7 +62,7 @@ Microbot features are installed as packages, not copied into this repo:
 - `@pookiesoft/bongbot-quote` - `quotedb` (the `/quote` command). Mention-to-quote replies call `executeReply` on the command named `quote`.
 - `@pookiesoft/bongbot-ptero` - `pterodactyl`
 - `@pookiesoft/bongbot-booru` - `buildCommands`, `createProvider`, `HttpImageDownloader`, `RetryingCaller`
-- `@pookiesoft/bongbot-tiktok` - `startLiveNotifier(bot, { logger })`, called in `src/index.ts`. It has no commands and reads its settings itself.
+- `@pookiesoft/bongbot-tiktok` - `startLiveNotifier(bot, { logger })`. It has no commands and reads its settings itself.
 
 See each package's README for its setup, environment variables and storage needs.
 
