@@ -21,9 +21,7 @@ export default {
         const command = interaction.options.getString('command')?.toLowerCase();
         const embed = new EmbedBuilder().setTitle('Mogu Mogu!');
         if (!command) {
-            let list: string[] = [];
-            client.commands!.forEach((com) => list.push(com.data.name));
-            embed.addFields({ name: 'commands', value: list.join('\n'), inline: true });
+            embed.addFields({ name: 'commands', value: [...client.commands!.keys()].join('\n'), inline: true });
             return { embeds: [embed.toJSON()] };
         }
         const topics = buildTopics(client);
@@ -38,7 +36,7 @@ export default {
         }
         embed.setTitle(command);
         embed.setDescription(topic.description);
-        if (topic.options?.length) {
+        if (topic.options.length) {
             const list = topic.options.map(({ name, description }) => `${name}: ${description}`).join('\n');
             embed.addFields({ name: 'options', value: list, inline: true });
         }
@@ -58,7 +56,7 @@ function buildTopics(client: ExtendedClient): Map<string, HelpTopic | undefined>
     const topics = new Map<string, HelpTopic | undefined>();
     client.commands!.forEach(({ data, fullDesc }) => {
         topics.set(data.name, fullDesc);
-        for (const option of data.toJSON().options ?? []) {
+        for (const option of data.toJSON().options) {
             if (option.type !== ApplicationCommandOptionType.Subcommand) continue;
             topics.set(`${data.name} ${option.name}`, option);
         }
@@ -68,5 +66,5 @@ function buildTopics(client: ExtendedClient): Map<string, HelpTopic | undefined>
 
 interface HelpTopic {
     description: string;
-    options?: { name: string; description: string }[];
+    options: { name: string; description: string }[];
 }

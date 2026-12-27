@@ -128,7 +128,6 @@ describe('help command execution', () => {
 });
 
 describe('help for commands with subcommands', () => {
-    const UNKNOWN = 'No command has that name. Run `/help` to list them all.';
     const panel = {
         data: new SlashCommandBuilder()
             .setName('panel')
@@ -161,11 +160,11 @@ describe('help for commands with subcommands', () => {
     }
 
     it.each(['nonsense', 'panel nonsense', 'ping manage'])('says when there is no command called %s', async (name) => {
-        expect((await helpWith(name)).description).toBe(UNKNOWN);
+        expect((await helpWith(name)).description).toBe('No command has that name. Run `/help` to list them all.');
     });
 
-    it.each(['panel manage', 'Panel Manage'])('describes the subcommand in "%s" and its options', async (name) => {
-        const embed = await helpWith(name);
+    it('describes a subcommand and its options, ignoring case', async () => {
+        const embed = await helpWith('Panel Manage');
 
         expect(embed.title).toBe('panel manage');
         expect(embed.description).toBe('Control a server');
