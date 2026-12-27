@@ -3,18 +3,15 @@ import type { ExtendedClient } from '@pookiesoft/bongbot-core';
 import { validateRequiredConfig } from './config/index.js';
 import { buildUnknownError } from './helpers/errorBuilder.js';
 import buildCommands from './commands/buildCommands.js';
-import TikTok from './commands/naniko.js';
 import { startWithFunctions } from '@pookiesoft/bongbot-core';
+import { startLiveNotifier } from '@pookiesoft/bongbot-tiktok';
 
-let tiktok_client: TikTok;
 /** initialise shared bot code */
 const bot: ExtendedClient = await startWithFunctions('PookieSoft', 'BongBot', buildCommands, ['setupCollector']);
 
 /** needed as additional config not in -core */
 validateRequiredConfig();
-bot.on('clientReady', () => {
-    tiktok_client = new TikTok(bot, bot.logger as any);
-});
+startLiveNotifier(bot, { logger: bot.logger });
 
 /** Core handles slash commands; Booru also needs tag autocomplete. */
 bot.on('interactionCreate', async (interaction) => {
