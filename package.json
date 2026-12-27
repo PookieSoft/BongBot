@@ -14,7 +14,8 @@
         "@pookiesoft/bongbot-booru": "^1.2.0",
         "@pookiesoft/bongbot-core": "^2.0.2",
         "@pookiesoft/bongbot-ptero": "^2.8.0",
-        "@pookiesoft/bongbot-quote": "^3.1.1"
+        "@pookiesoft/bongbot-quote": "^3.1.1",
+        "@pookiesoft/bongbot-tiktok": "^0.1.0"
     },
     "devDependencies": {
         "@types/node-schedule": "^2.1.8",
