@@ -6,7 +6,7 @@ A Discord bot built in TypeScript, running on Node in Docker. It has its own com
 
 ## Tech Stack:
 
-- Bot: TypeScript, Node 24 (distroless Docker image)
+- Bot: TypeScript, Node 26 (distroless Docker image)
 - Bundler: esbuild
 - Testing: Vitest (`@vitest/coverage-v8`), MSW
 - Core Library: @pookiesoft/bongbot-core

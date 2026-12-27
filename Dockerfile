@@ -2,7 +2,7 @@
 # which needs Python/make/g++ to configure even though its binding.gyp compiles
 # nothing when a prebuilt binary ships with the package. Builder stage only —
 # the release stage below is still distroless.
-FROM node:24 AS builder
+FROM node:26 AS builder
 
 WORKDIR /app
 
@@ -23,10 +23,14 @@ COPY ./src/clubkid /app/dist/clubkid
 COPY ./src/responses /app/dist/responses
 RUN mkdir -p /app/data
 
-FROM gcr.io/distroless/nodejs24-debian13:nonroot AS release
+# Node comes from the builder, so its version is set once, where Dependabot can update it.
+FROM gcr.io/distroless/cc-debian13:nonroot AS release
 
 WORKDIR /app
 
+COPY --from=builder /usr/local/bin/node /usr/local/bin/node
+# Node 26 needs this library, which the image does not include.
+COPY --from=builder /usr/lib/*-linux-gnu/libatomic.so.1 /usr/lib/
 COPY --from=builder /app/dist /app/dist
 COPY --from=builder --chown=65532:65532 /app/data /app/data
 COPY --from=builder /app/package.json /app/package.json
@@ -36,4 +40,5 @@ ENV NODE_ENV=production
 
 USER 65532:65532
 
+ENTRYPOINT ["/usr/local/bin/node"]
 CMD ["--no-deprecation", "--enable-source-maps", "/app/dist/index.js"]
