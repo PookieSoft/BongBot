@@ -226,12 +226,14 @@ test.each([
     }
 });
 
-test('rejects invalid provider configuration before registering commands', () => {
+test('rejects invalid provider configuration before starting anything or registering commands', () => {
+    startLiveNotifications.mockClear();
     process.env.IMAGE_PROVIDER = 'invalid';
     const client = { commands: new Collection() } as unknown as ExtendedClient;
     try {
         expect(() => buildCommands(client)).toThrow('IMAGE_PROVIDER must be safebooru or gelbooru.');
         expect(client.commands.size).toBe(0);
+        expect(startLiveNotifications).not.toHaveBeenCalled();
     } finally {
         delete process.env.IMAGE_PROVIDER;
     }
