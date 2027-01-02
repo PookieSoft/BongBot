@@ -1,0 +1,107 @@
+[
+  {
+    "id": "CVE-2010-4756",
+    "severity": "LOW",
+    "pkg": "libc6"
+  },
+  {
+    "id": "CVE-2018-20796",
+    "severity": "LOW",
+    "pkg": "libc6"
+  },
+  {
+    "id": "CVE-2019-1010022",
+    "severity": "LOW",
+    "pkg": "libc6"
+  },
+  {
+    "id": "CVE-2019-1010023",
+    "severity": "LOW",
+    "pkg": "libc6"
+  },
+  {
+    "id": "CVE-2019-1010024",
+    "severity": "LOW",
+    "pkg": "libc6"
+  },
+  {
+    "id": "CVE-2019-1010025",
+    "severity": "LOW",
+    "pkg": "libc6"
+  },
+  {
+    "id": "CVE-2019-9192",
+    "severity": "LOW",
+    "pkg": "libc6"
+  },
+  {
+    "id": "CVE-2026-102010",
+    "severity": "MEDIUM",
+    "pkg": "gcc-14-base"
+  },
+  {
+    "id": "CVE-2026-114690",
+    "severity": "MEDIUM",
+    "pkg": "gcc-14-base"
+  },
+  {
+    "id": "CVE-2026-114691",
+    "severity": "MEDIUM",
+    "pkg": "gcc-14-base"
+  },
+  {
+    "id": "CVE-2026-115455",
+    "severity": "MEDIUM",
+    "pkg": "gcc-14-base"
+  },
+  {
+    "id": "CVE-2026-115456",
+    "severity": "LOW",
+    "pkg": "gcc-14-base"
+  },
+  {
+    "id": "CVE-2026-120664",
+    "severity": "MEDIUM",
+    "pkg": "libssl3t64"
+  },
+  {
+    "id": "CVE-2026-121481",
+    "severity": "LOW",
+    "pkg": "libssl3t64"
+  },
+  {
+    "id": "CVE-2026-125709",
+    "severity": "MEDIUM",
+    "pkg": "gcc-14-base"
+  },
+  {
+    "id": "CVE-2026-145112",
+    "severity": "MEDIUM",
+    "pkg": "libc6"
+  },
+  {
+    "id": "CVE-2026-146837",
+    "severity": "MEDIUM",
+    "pkg": "libc6"
+  },
+  {
+    "id": "CVE-2026-146838",
+    "severity": "HIGH",
+    "pkg": "libc6"
+  },
+  {
+    "id": "CVE-2026-148716",
+    "severity": "MEDIUM",
+    "pkg": "libc6"
+  },
+  {
+    "id": "CVE-2026-95619",
+    "severity": "MEDIUM",
+    "pkg": "gcc-14-base"
+  },
+  {
+    "id": "CVE-2026-95690",
+    "severity": "MEDIUM",
+    "pkg": "libssl3t64"
+  }
+]
